@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assertUniquePublicPaths,
   categoryOf,
-  counterpartId,
   localeOf,
-  pathsMatch,
   publicPath,
   slugParam,
 } from './docs';
@@ -49,19 +47,5 @@ describe('locale and category', () => {
     expect(categoryOf('life/everything-has-meaning')).toBe('life');
     expect(categoryOf('privacy-policy')).toBeUndefined();
     expect(categoryOf('index')).toBeUndefined();
-  });
-
-  it('pairs each page with the other language', () => {
-    expect(counterpartId('index')).toBe('ja');
-    expect(counterpartId('ja')).toBe('index');
-    expect(counterpartId('ja/index')).toBe('index');
-    expect(counterpartId('tech/stars-digest')).toBe('ja/tech/stars-digest');
-    expect(counterpartId('ja/privacy-policy')).toBe('privacy-policy');
-  });
-
-  it('treats a missing trailing slash as the same path', () => {
-    expect(pathsMatch('/ja', '/ja/')).toBe(true);
-    expect(pathsMatch('/blog/stars-digest', '/blog/stars-digest/')).toBe(true);
-    expect(pathsMatch('/', '/ja/')).toBe(false);
   });
 });

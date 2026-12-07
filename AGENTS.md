@@ -13,7 +13,6 @@ Astro MDX lives in `app/src/content/docs/`. Home, lists, and articles share one 
 - In Japanese prose, put a half-width space between Japanese text and a Markdown link. Do not put a space between full-width punctuation (`、`, `。`, `（`, `）`) and a link.
 - Pass `title` and `description` to `RichLinkCard`. A URL alone fetches Open Graph data on every dev request.
 - The updated date comes from `git log` on that MDX file. Put `Updated-Date: ignore` in the commit message to skip a commit. A trailer that exists only in the pull request description does not count.
-- `app/src/sidebar.ts` is not rendered.
 - Call `mdx()` without `optimize: true`. That option writes diagram CSS into `set:html`, and the fills go black.
 - Do not set a Mermaid theme inside a diagram fence. `app/src/plugins/rehype-diagrams.ts` paints with the `--diagram-*` tokens.
 - Under a diagram that uses an abbreviation, add a table with columns Abbreviation, Full Name, and Description. Link the official name. Keep node labels short.

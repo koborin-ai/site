@@ -9,7 +9,6 @@ Astro MDX lives in `app/src/content/docs/`. Home, lists, and articles share one 
 - Published articles live at `/blog/<slug>/` (Japanese pages at `/ja/blog/<slug>/`). Keep the `301` redirects in `app/public/_redirects` for legacy `/tech/` and `/life/` URLs, and keep article slugs unique across `tech/` and `life/`.
 - Add each new public URL to `app/scripts/routes-baseline.txt`. The build fails when a listed URL is missing, or when an unexpected URL appears.
 - `npm run build` skips `draft: true`. Open every draft you touched with `npm run dev`. After you remove `draft: true`, run the build again.
-- Local images in MDX go through `SiteImage`. Do not use a raw `<img>`, or Astro `<Image />` or `<Picture />`, for a file under `app/src/assets/`.
 - In Japanese prose, put a half-width space between Japanese text and a Markdown link. Do not put a space between full-width punctuation (`、`, `。`, `（`, `）`) and a link.
 - Pass `title` and `description` to `RichLinkCard`. A URL alone fetches Open Graph data on every dev request.
 - The updated date comes from `git log` on that MDX file. Put `Updated-Date: ignore` in the commit message to skip a commit. A trailer that exists only in the pull request description does not count.

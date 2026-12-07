@@ -56,7 +56,7 @@ Names in the diagram:
 | `plan-infra.yml` | Called when the infra area changes, or `workflow_dispatch` | Runs `mise run check:infra`. The plan job then authenticates to Google Cloud and runs `dart run terradart_cli:terradart plan` for the `site` stack. The plan job skips Dependabot and fork pull requests. |
 | `release-infra.yml` | Push to `main` under `infra/`, or `workflow_dispatch` | On `main`, checks the stack and authenticates to Google Cloud. Then it plans, runs `terradart apply --auto-approve`, plans again, and fails unless that plan is empty. |
 | `app-release.yml` | Push to `main` on the path list below, or `workflow_dispatch` | On `main`, writes `app/.env`, runs `npm run check`, builds, and runs `npm run deploy`. Then it calls `smoke-prod.yml`. |
-| `smoke-prod.yml` | After that deploy, Mondays at 04:23 UTC, or `workflow_dispatch` | On `main`, sends a GET for each public route in `app/scripts/routes-baseline.txt` and each rule in `app/public/_redirects` on `https://koborin.ai`. Skips `/pagefind/`, `/_headers`, and `/_redirects`. |
+| `smoke-prod.yml` | After that deploy, Mondays at 04:23 UTC, or `workflow_dispatch` | On `main`, sends a GET for each public route in `app/scripts/routes-baseline.txt` and each rule in `app/public/_redirects` on `https://koborin.ai`. Skips `/_headers` and `/_redirects`. |
 
 Lighthouse reads `/`, `/ja/`, `/blog/koborin-ai-architecture/`, and `/ja/blog/koborin-ai-architecture/`, on desktop and mobile.
 
@@ -113,7 +113,7 @@ publishedAt: 2026-10-28
 
 Set `draft: true` while the page is unfinished. The production build, the home list, the writing list, RSS, and the `llms.txt` files omit drafts. `npm run dev` still renders a draft.
 
-Add the new public URL to `app/scripts/routes-baseline.txt`. The build fails when a baseline URL is missing, or when it emits a URL that `app/scripts/check-routes.ts` does not allow.
+Add the new public URL to `app/scripts/routes-baseline.txt`. The build fails when a baseline URL is missing from the build, or when the build emits an unexpected URL.
 
 Use `SiteImage` for an image file under `app/src/assets/`. Set `variant` to `inline` in an article, `card` on a list, or `thumbnail` for a small image.
 

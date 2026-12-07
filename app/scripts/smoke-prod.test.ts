@@ -62,6 +62,10 @@ describe('probesFor', () => {
     const probes = probesFor(await readBaseline(), await readRedirects());
 
     expect(probes).toContainEqual(page('/'));
+    expect(probes).toContainEqual(page('/about/'));
+    expect(probes).toContainEqual(page('/ja/about/'));
+    expect(probes).toContainEqual(page('/talks/'));
+    expect(probes).toContainEqual(page('/ja/talks/'));
     expect(probes).toContainEqual(page('/favicon.png'));
     expect(probes).toContainEqual(redirect('/404.html', '/404'));
     expect(probes).toContainEqual(page('/blog/'));

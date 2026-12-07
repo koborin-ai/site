@@ -53,20 +53,3 @@ export function categoryOf(id: string): Category | undefined {
   if (bare === 'life' || bare.startsWith('life/')) return 'life';
   return undefined;
 }
-
-export function counterpartId(id: string): string {
-  if (localeOf(id) === 'ja') {
-    const rest = id.slice(3);
-    return rest === '' ? 'index' : rest;
-  }
-  return id === 'index' ? 'ja' : `ja/${id}`;
-}
-
-function withTrailingSlash(path: string): string {
-  if (path === '/') return '/';
-  return path.endsWith('/') ? path : `${path}/`;
-}
-
-export function pathsMatch(left: string, right: string): boolean {
-  return withTrailingSlash(left) === withTrailingSlash(right);
-}

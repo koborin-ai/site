@@ -50,7 +50,7 @@
     "@textlint-ja/textlint-rule-preset-ai-writing": "^1.6.3",
     "chrome-launcher": "1.2.3",
     "fontverter": "^2.0.0",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.7.0",
     "oxlint": "^1.80.0",
     "subset-font": "^2.9.0",
     "textlint": "^16.1.3",

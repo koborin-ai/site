@@ -4,41 +4,20 @@ import { siteHostname } from '../lib/site-icon';
 
 interface Props {
   href: string;
-  title?: string;
-  description?: string;
+  title: string;
+  description: string;
 }
 
 const { href, title, description } = Astro.props;
-const isExternal = /^https?:\/\//i.test(href);
-const domain = siteHostname(href, Astro.site);
-const icon = (icons as Record<string, string>)[domain];
-
-async function fetchOgText(target: string): Promise<{ title?: string; description?: string } | null> {
-  try {
-    const response = await fetch(target, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; AstroBot/1.0)',
-      },
-    });
-    if (!response.ok) return null;
-
-    const html = await response.text();
-    const ogTitle = html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i)?.[1]
-      || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:title["']/i)?.[1]
-      || html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1];
-    const ogDescription = html.match(/<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']+)["']/i)?.[1]
-      || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:description["']/i)?.[1]
-      || html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i)?.[1];
-
-    return { title: ogTitle, description: ogDescription };
-  } catch {
-    return null;
-  }
+const displayTitle = title?.trim();
+const displayDescription = description?.trim();
+if (!displayTitle || !displayDescription) {
+  throw new Error(`RichLinkCard for "${href}" requires non-empty title and description props.`);
 }
 
-const og = isExternal && (!title || !description) ? await fetchOgText(href) : null;
-const displayTitle = title || og?.title || domain;
-const displayDescription = description || og?.description;
+const isExternal = /^https?:\/\//i.test(href);
+const domain = siteHostname(href, Astro.site ?? Astro.url);
+const icon = (icons as Record<string, string>)[domain];
 ---
 
 <a
@@ -48,7 +27,7 @@ const displayDescription = description || og?.description;
   rel={isExternal ? 'noopener noreferrer' : undefined}
 >
   <span class="title">{displayTitle}</span>
-  {displayDescription && <span class="description">{displayDescription}</span>}
+  <span class="description">{displayDescription}</span>
   <span class="source">
     {icon && <img src={icon} alt="" width="14" height="14" aria-hidden="true" />}
     {domain}

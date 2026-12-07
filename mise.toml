@@ -23,7 +23,7 @@ description = "Workflows and shell scripts: actionlint, workflow policy, shellch
 run = [
   "actionlint",
   "node app/scripts/workflow-policy.ts",
-  "shellcheck .github/scripts/*.sh app/scripts/*.sh",
+  "shellcheck .github/scripts/*.sh",
   "./.github/scripts/test-compute-pr-labels.sh",
 ]
 

@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "typecheck": "astro check",
     "test": "vitest run",
-    "check-images": "./scripts/check-image-usage.sh",
+    "check-images": "node scripts/check-image-usage.ts",
     "lint:prose": "textlint \"src/content/docs/**/*.mdx\"",
     "check": "npm run lint && npm run typecheck && npm run test && npm run check-images",
     "deploy": "wrangler deploy",

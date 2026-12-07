@@ -61,6 +61,8 @@
   "overrides": {
     "fflate": "0.7.5",
     "katex": "0.18.10",
-    "minimatch": "^11.0.9"
+    "textlint": {
+      "glob": "^14.0.6"
+    }
   }
 }

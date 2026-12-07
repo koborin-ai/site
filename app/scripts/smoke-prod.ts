@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { allowedDropPrefix, readBaseline } from './check-routes.ts';
+import { readBaseline } from './check-routes.ts';
 import { readRedirects, type RedirectRule } from './redirects.ts';
 
 export const productionOrigin = new URL('https://koborin.ai');
@@ -39,7 +39,7 @@ export type SmokeRun = {
 
 export function probesFor(baseline: readonly string[], redirects: readonly RedirectRule[] = []): Probe[] {
   const baselineProbes = baseline.flatMap((path): Probe[] => {
-    if (path.startsWith(allowedDropPrefix) || controlFiles.has(path)) return [];
+    if (controlFiles.has(path)) return [];
     if (path.endsWith('.html')) {
       return [{ path, expect: { kind: 'redirect', to: path.slice(0, -'.html'.length) } }];
     }

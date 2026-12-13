@@ -8,7 +8,7 @@
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
-export type Variant = 'card' | 'thumbnail' | 'inline';
+export type Variant = 'card' | 'thumbnail' | 'inline' | 'inline-compact';
 
 interface Props {
   src: ImageMetadata;
@@ -28,9 +28,19 @@ interface Props {
   style?: string;
 }
 
+interface Preset {
+  widths: readonly number[];
+  sizes: string;
+  formats: readonly ('avif' | 'webp')[];
+  quality: number;
+  loading: NonNullable<Props['loading']>;
+  fetchpriority: NonNullable<Props['fetchpriority']>;
+  pictureClass?: string;
+}
+
 const { src, alt, variant, widths, loading, sizes, fetchpriority, class: className, style } = Astro.props;
 
-const PRESETS = {
+const PRESETS: Record<Variant, Preset> = {
   card: {
     widths: [160, 320, 480],
     sizes: '(max-width: 768px) 100vw, 160px',
@@ -55,7 +65,16 @@ const PRESETS = {
     loading: 'lazy' as const,
     fetchpriority: 'auto' as const,
   },
-} as const;
+  'inline-compact': {
+    widths: [400, 560, 800, 1120],
+    sizes: '(max-width: 600px) 100vw, 560px',
+    formats: ['webp'],
+    quality: 85,
+    loading: 'lazy',
+    fetchpriority: 'auto',
+    pictureClass: 'image-compact',
+  },
+};
 
 const preset = PRESETS[variant];
 const finalWidths = widths ?? [...preset.widths];
@@ -75,4 +94,5 @@ const finalFetchpriority = fetchpriority ?? preset.fetchpriority;
   fetchpriority={finalFetchpriority}
   class={className}
   style={style}
+  pictureAttributes={preset.pictureClass ? { class: preset.pictureClass } : undefined}
 />

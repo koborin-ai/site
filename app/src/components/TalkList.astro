@@ -36,7 +36,7 @@ function meta(talk: Talk): string {
   {talks.map((talk) => (
     <li>
       {talk.link ? (
-        <a class="row" href={talk.link.href} target="_blank" rel="noopener noreferrer">
+        <a class="row" href={talk.link.href[locale]} target="_blank" rel="noopener noreferrer">
           <span class="link-text">{talk.title[locale]}</span>
           <span class="sub">{talk.event[locale]}</span>
         </a>

@@ -53,10 +53,26 @@ describe('home catalog', () => {
   });
 
   it('keeps every talk, including the hands-on', () => {
-    expect(talks).toHaveLength(12);
-    expect(talks[0]?.event.ja).toBe('第10回 FlutterGakkai');
+    expect(talks).toHaveLength(13);
+    expect(talks[0]?.event.ja).toBe('App 大学（旧 Flutter 大学）個人開発発表会');
+    expect(talks[0]?.title).toEqual({
+      en: 'What I thought while building Dart IaC',
+      ja: 'AI 時代に Dart の IaC を個人開発して考えたこと',
+    });
+    expect(talks[0]?.link).toEqual({
+      kind: 'slides',
+      href: {
+        en: 'https://speakerdeck.com/coborinai/what-i-thought-while-building-dart-iac',
+        ja: 'https://speakerdeck.com/coborinai/ai-jidai-dart-iac',
+      },
+    });
+    expect(talks[1]?.link?.href).toEqual({
+      en: 'https://speakerdeck.com/coborinai/type-safe-iac-for-dart',
+      ja: 'https://speakerdeck.com/coborinai/type-safe-iac-for-dart',
+    });
     expect(talks.map((item) => item.event.ja)).toContain('Genkit ハンズオン（運営）');
     expect(talks.map((item) => ({ date: item.date, event: item.event.en, attendees: item.attendees }))).toEqual([
+      { date: '2026/11', event: 'App University (formerly Flutter University) Solo Dev Showcase', attendees: 10 },
       { date: '2026/07', event: 'FlutterGakkai (10th)', attendees: 56 },
       { date: '2025/07', event: 'Google I/O Extended Tokyo 2025', attendees: 434 },
       { date: '2025/02', event: 'FlutterGakkai (7th)', attendees: 191 },
@@ -71,12 +87,12 @@ describe('home catalog', () => {
       { date: '2023/12', event: 'Cloud Ace Webinar', attendees: 61 },
     ]);
     expect(talks.slice(0, homeLimit).map((item) => item.date)).toEqual([
+      '2026/11',
       '2026/07',
       '2025/07',
       '2025/02',
-      '2024/12',
     ]);
-    expect(homeTalks().map((item) => item.date)).toEqual(['2026/07', '2025/07', '2025/02', '2024/11']);
+    expect(homeTalks().map((item) => item.date)).toEqual(['2026/11', '2026/07', '2025/07', '2025/02']);
     expect(formatTalkDate('2026/07', 'list', 'ja')).toBe('07月');
     expect(formatTalkDate('2024/12', 'list', 'en')).toBe('Dec');
     expect(formatTalkDate('2026/07', 'home', 'en')).toBe('2026/07');

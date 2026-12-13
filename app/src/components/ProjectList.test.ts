@@ -53,6 +53,14 @@ function accessibleName(anchor: string): string {
   return visibleText(withoutHidden);
 }
 
+function expectExternalArrow(link: string): void {
+  const svgs = [...link.matchAll(/<svg\b[^>]*>/g)].map((match) => match[0]);
+  expect(svgs, link).toHaveLength(1);
+  expect(svgs[0]).toContain('aria-hidden="true"');
+  expect(svgs[0]).toContain('stroke="currentColor"');
+  expect(link).not.toContain('\u2197');
+}
+
 describe('ProjectList', () => {
   let container: Awaited<ReturnType<typeof AstroContainer.create>>;
 
@@ -73,8 +81,8 @@ describe('ProjectList', () => {
       const href = anchor.match(/\bhref="([^"]*)"/)?.[1];
       expect(href).toBe(expected.href);
 
-      const visible = visibleText(anchor);
-      expect(visible === `${expected.name} ↗` || visible === `${expected.name}↗`, visible).toBe(true);
+      expectExternalArrow(anchor);
+      expect(visibleText(anchor)).toBe(expected.name);
       expect(accessibleName(anchor)).toBe(expected.name);
 
       const description = expected.description[locale];
@@ -145,7 +153,10 @@ describe('home Building section', () => {
     expect(more).toContain('href="https://github.com/nozomi-koborinai?tab=repositories"');
     expect(more).toContain('target="_blank"');
     expect(more).toContain('rel="noopener noreferrer"');
-    expect(visibleText(more)).toBe(locale === 'en' ? 'More on GitHub ↗' : 'ほかは GitHub で ↗');
+    const label = locale === 'en' ? 'More on GitHub' : 'ほかは GitHub で';
+    expect(accessibleName(more)).toBe(label);
+    expect(visibleText(more)).toBe(label);
+    expectExternalArrow(more);
     expect(slice).not.toContain('gcp-cost-mcp-server');
     expect(slice).not.toContain('ableton-osc-mcp');
   });

@@ -1,14 +1,18 @@
 ---
+import type { ImageMetadata } from 'astro';
 import icons from '../data/site-icons.json';
 import { siteHostname } from '../lib/site-icon';
+import SiteImage from './SiteImage.astro';
 
 interface Props {
   href: string;
   title: string;
   description: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
 }
 
-const { href, title, description } = Astro.props;
+const { href, title, description, image, imageAlt } = Astro.props;
 const displayTitle = title?.trim();
 const displayDescription = description?.trim();
 if (!displayTitle || !displayDescription) {
@@ -18,20 +22,39 @@ if (!displayTitle || !displayDescription) {
 const isExternal = /^https?:\/\//i.test(href);
 const domain = siteHostname(href, Astro.site ?? Astro.url);
 const icon = (icons as Record<string, string>)[domain];
+const altText = imageAlt?.trim() ?? '';
 ---
 
 <a
   href={href}
-  class="rich-link-card"
+  class:list={['rich-link-card', { 'has-image': Boolean(image) }]}
   target={isExternal ? '_blank' : undefined}
   rel={isExternal ? 'noopener noreferrer' : undefined}
 >
-  <span class="title">{displayTitle}</span>
-  <span class="description">{displayDescription}</span>
-  <span class="source">
-    {icon && <img src={icon} alt="" width="14" height="14" aria-hidden="true" />}
-    {domain}
-  </span>
+  {image ? (
+    <>
+      <span class="thumb">
+        <SiteImage src={image} alt={altText} variant="card" />
+      </span>
+      <span class="body">
+        <span class="title">{displayTitle}</span>
+        <span class="description">{displayDescription}</span>
+        <span class="source">
+          {icon && <img src={icon} alt="" width="14" height="14" aria-hidden="true" />}
+          {domain}
+        </span>
+      </span>
+    </>
+  ) : (
+    <>
+      <span class="title">{displayTitle}</span>
+      <span class="description">{displayDescription}</span>
+      <span class="source">
+        {icon && <img src={icon} alt="" width="14" height="14" aria-hidden="true" />}
+        {domain}
+      </span>
+    </>
+  )}
 </a>
 
 <style>
@@ -53,6 +76,61 @@ const icon = (icons as Record<string, string>)[domain];
 
   .rich-link-card + .rich-link-card {
     margin-top: 10px;
+  }
+
+  .rich-link-card.has-image {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .rich-link-card.has-image .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 14px 18px;
+  }
+
+  .rich-link-card.has-image .thumb {
+    display: block;
+    flex: none;
+    width: 120px;
+    aspect-ratio: 1 / 1;
+    border-inline-start: 1px solid var(--site-faint);
+    overflow: hidden;
+  }
+
+  .rich-link-card.has-image .thumb :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .rich-link-card.has-image .thumb :global(picture > img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  @media (max-width: 600px) {
+    .rich-link-card.has-image {
+      flex-direction: column;
+    }
+
+    .rich-link-card.has-image .thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-inline-start: 0;
+      border-bottom: 1px solid var(--site-faint);
+    }
   }
 
   .title {

@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it, vi } from 'vitest';
+import aeronDeskPhoto from '../assets/life/broadening-my-shoulders/x-my-new-gear-2024-05-12.webp';
 import RichLinkCard from './RichLinkCard.astro';
 
 const DOCS_DIR = new URL('../content/docs/', import.meta.url);
@@ -62,9 +63,29 @@ describe('RichLinkCard', () => {
       expect(html).toContain('>site<');
       expect(html).toContain('>Personal site and technical garden.<');
       expect(html).toContain('github.com');
+      expect(html).not.toContain('has-image');
+      expect(html).not.toContain('<picture');
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+
+  it('renders an optimized SiteImage thumbnail when image is provided', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(RichLinkCard, {
+      props: {
+        href: 'https://x.com/fender_kn/status/1789496151378710743',
+        title: 'my new gear… — Nozomi Koborinai (@fender_kn)',
+        description: 'X post from when the Aeron Chair Remastered arrived (May 12, 2024).',
+        image: aeronDeskPhoto,
+        imageAlt: 'My desk the day the Aeron arrived',
+      },
+    });
+
+    expect(html).toContain('has-image');
+    expect(html).toContain('<picture');
+    expect(html).toContain('alt="My desk the day the Aeron arrived"');
+    expect(html).toContain('x.com');
   });
 
   it('supports relative internal links without target=_blank', async () => {

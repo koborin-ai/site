@@ -314,6 +314,10 @@ select:focus-visible {
   margin-top: 8px;
 }
 
+.more .external-arrow {
+  margin-inline-start: 0.35em;
+}
+
 .back {
   display: inline-block;
   margin-bottom: 20px;

@@ -5,6 +5,7 @@ import QuietList from './QuietList.astro';
 import TalkList from './TalkList.astro';
 import TerraDartMark from './TerraDartMark.astro';
 import ProjectList from './ProjectList.astro';
+import ExternalArrow from './ExternalArrow.astro';
 import bookCover from '../assets/home/mastering-genkit-cover.webp';
 import {
   bio,
@@ -50,7 +51,7 @@ const latestTalks = homeTalks();
 <section class="block">
   <h2 class="section-label">{sections.building[locale]}</h2>
   <ProjectList locale={locale} />
-  <a class="more" href="https://github.com/nozomi-koborinai?tab=repositories" target="_blank" rel="noopener noreferrer">{linkLabel.building[locale]}</a>
+  <a class="more" href="https://github.com/nozomi-koborinai?tab=repositories" target="_blank" rel="noopener noreferrer">{linkLabel.building[locale]}<ExternalArrow /></a>
 </section>
 
 <section class="block">

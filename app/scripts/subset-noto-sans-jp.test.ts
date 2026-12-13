@@ -3,6 +3,7 @@ import {
   collectCharacters,
   decodeEntities,
   fontFaceCss,
+  inlineJaFontHtml,
   unicodeRange,
   verticalOverrides,
 } from './subset-noto-sans-jp.ts';
@@ -24,7 +25,7 @@ describe('Japanese font subset', () => {
     expect(collectCharacters(['&#x9F8D;']).includes('龍'.codePointAt(0) ?? 0)).toBe(true);
   });
 
-  it('writes one swap face per weight and collapses neighbouring code points', () => {
+  it('writes one optional face per weight and collapses neighbouring code points', () => {
     const css = fontFaceCss(
       [
         { weight: 400, href: '/fonts/noto-sans-jp-400-abcdef12.woff2' },
@@ -33,12 +34,24 @@ describe('Japanese font subset', () => {
       unicodeRange([0x41, 0x42, 0x44]),
     );
 
-    expect(css).toContain('font-display: swap');
+    expect(css).toContain('font-display: optional');
     expect(css).toContain('font-weight: 400');
     expect(css).toContain('font-weight: 500');
     expect(css).toContain('font-family: "Noto Sans JP"');
     expect(css).toContain('unicode-range: U+41-42, U+44');
     expect(css.match(/@font-face/g)).toHaveLength(2);
+  });
+
+  it('inlines the generated font stylesheet in place of the data-ja-font link', () => {
+    const css = fontFaceCss(
+      [{ weight: 400, href: '/fonts/noto-sans-jp-400-abcdef12.woff2' }],
+      'U+3040-309F',
+    );
+    const html = '<head><link rel="stylesheet" href="/fonts/noto-sans-jp.css" data-ja-font></head>';
+    const next = inlineJaFontHtml(html, css);
+    expect(next).not.toContain('data-ja-font');
+    expect(next).toContain('<style>@font-face{');
+    expect(next).toContain('/fonts/noto-sans-jp-400-abcdef12.woff2');
   });
 
   it('turns the source face metrics into the fallback overrides', () => {

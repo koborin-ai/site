@@ -44,7 +44,7 @@ const OPTIONS: RehypeMermaidOptions = {
   css: new URL('../styles/diagram-fonts.css', import.meta.url),
   mermaidConfig: {
     theme: 'neutral',
-    fontFamily: '"Geist", "Noto Sans JP", "Noto Sans JP Fallback", sans-serif',
+    fontFamily: '"Geist", "Geist Fallback", "Geist Fallback DejaVu", "Noto Sans JP", "Noto Sans JP Fallback", sans-serif',
     themeCSS: SHARED + Object.values(PAINT).join(''),
   },
 };

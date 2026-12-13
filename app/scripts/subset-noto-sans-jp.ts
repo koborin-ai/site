@@ -83,6 +83,21 @@ export function collectCharacters(parts: readonly string[]): number[] {
   return [...codes].toSorted((left, right) => left - right);
 }
 
+export function collectPageCharacters(html: string): number[] {
+  const visible = html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const codes = new Set<number>();
+  for (const char of decodeEntities(visible)) {
+    const code = char.codePointAt(0);
+    if (code === undefined || code < 0x80) continue;
+    codes.add(code);
+  }
+  return [...codes].toSorted((left, right) => left - right);
+}
+
 export function charactersToText(codes: readonly number[]): string {
   let text = '';
   for (let index = 0; index < codes.length; index += 10000) {
@@ -288,11 +303,29 @@ function assertFallback(css: string, metrics: VerticalMetrics): void {
   }
 }
 
-async function subsetWeight(weight: FontWeight, text: string, requested: readonly number[]): Promise<Buffer> {
+type SourceFace = {
+  readonly weight: FontWeight;
+  readonly bytes: Buffer;
+  readonly statKey: string;
+  readonly codes: Set<number>;
+};
+
+async function loadSourceFace(weight: FontWeight): Promise<SourceFace> {
   const inputPath = sourcePath(weight);
-  const sourceStat = await stat(inputPath);
+  const [bytes, info] = await Promise.all([readFile(inputPath), stat(inputPath)]);
+  const codes = codesInFont(asBuffer(await convert(bytes, 'sfnt')));
+  return { weight, bytes, statKey: `${weight}\0${info.size}\0${info.mtimeMs}`, codes };
+}
+
+async function subsetWeight(
+  face: SourceFace,
+  text: string,
+  requested: readonly number[],
+  minBytes: number,
+  logSummary: boolean,
+): Promise<{ bytes: Buffer; codes: number[] }> {
   const key = createHash('sha256')
-    .update(`${weight}\0${sourceStat.size}\0${sourceStat.mtimeMs}\0${text}`)
+    .update(`${face.statKey}\0${text}`)
     .digest('hex');
   const cacheDir = path.join(appDir, '.cache', 'noto-subset');
   const cachePath = path.join(cacheDir, `${key}.woff2`);
@@ -303,32 +336,32 @@ async function subsetWeight(weight: FontWeight, text: string, requested: readonl
     bytes = undefined;
   }
   if (!bytes) {
-    const source = await readFile(inputPath);
-    bytes = asBuffer(await subsetFont(source, text, { targetFormat: 'woff2' }));
+    bytes = asBuffer(await subsetFont(face.bytes, text, { targetFormat: 'woff2' }));
   }
 
-  if (bytes.byteLength < 8000 || bytes.byteLength > 600000) {
-    throw new Error(`weight ${weight} subset is ${bytes.byteLength} bytes`);
+  if (bytes.byteLength < minBytes || bytes.byteLength > 600000) {
+    throw new Error(`weight ${face.weight} subset is ${bytes.byteLength} bytes`);
   }
 
   const subsetCodes = codesInFont(asBuffer(await convert(bytes, 'sfnt')));
-  const sourceCodes = codesInFont(asBuffer(await convert(await readFile(inputPath), 'sfnt')));
-  const missing = requested.filter((code) => sourceCodes.has(code) && !subsetCodes.has(code));
+  const missing = requested.filter((code) => face.codes.has(code) && !subsetCodes.has(code));
   if (missing.length > 0) {
     const sample = missing.slice(0, 12).map((code) => `U+${code.toString(16).toUpperCase()}`).join(', ');
-    throw new Error(`weight ${weight} dropped ${missing.length} glyphs that the source font has (${sample})`);
+    throw new Error(`weight ${face.weight} dropped ${missing.length} glyphs that the source font has (${sample})`);
   }
 
   await mkdir(cacheDir, { recursive: true });
   await writeFile(cachePath, bytes);
 
-  process.stdout.write(`${JSON.stringify({
-    weight,
-    bytes: bytes.byteLength,
-    glyphs: subsetCodes.size,
-    requested: requested.length,
-  })}\n`);
-  return bytes;
+  if (logSummary) {
+    process.stdout.write(`${JSON.stringify({
+      weight: face.weight,
+      bytes: bytes.byteLength,
+      glyphs: subsetCodes.size,
+      requested: requested.length,
+    })}\n`);
+  }
+  return { bytes, codes: [...subsetCodes].toSorted((left, right) => left - right) };
 }
 
 function outputDir(argv: readonly string[]): string {
@@ -339,48 +372,74 @@ function outputDir(argv: readonly string[]): string {
   return path.resolve(value);
 }
 
-export async function writeSubset(outDir: string): Promise<void> {
-  const requested = await scannedCharacters();
+async function writeFacesCss(
+  sourceFaces: readonly SourceFace[],
+  requested: readonly number[],
+  outDir: string,
+  minBytes: number,
+  writtenFiles: Set<string>,
+  logSummary: boolean,
+): Promise<string> {
   const text = charactersToText(requested);
-  const metrics = readVerticalMetrics(asBuffer(await convert(await readFile(sourcePath(400)), 'sfnt')));
+  const faces: FaceFile[] = [];
+  const ranges: number[][] = [];
+
+  for (const source of sourceFaces) {
+    const { bytes, codes } = await subsetWeight(source, text, requested, minBytes, logSummary);
+    ranges.push(codes);
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+    const filename = `noto-sans-jp-${source.weight}-${hash}.woff2`;
+    if (!writtenFiles.has(filename)) {
+      writtenFiles.add(filename);
+      await writeFile(path.join(outDir, filename), bytes);
+    }
+    faces.push({ weight: source.weight, href: `/fonts/${filename}` });
+  }
+
+  const first = ranges[0] ?? [];
+  const shared = first.filter((code) => code >= 0x80 && ranges.every((range) => range.includes(code)));
+  return fontFaceCss(faces, unicodeRange(shared));
+}
+
+export async function writeSubset(outDir: string): Promise<void> {
+  const sourceFaces = await Promise.all(WEIGHTS.map((weight) => loadSourceFace(weight)));
+  const metrics = readVerticalMetrics(asBuffer(await convert(sourceFaces[0]!.bytes, 'sfnt')));
   assertFallback(await readFile(path.join(appDir, 'src', 'styles', 'fonts.css'), 'utf8'), metrics);
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
-  const faces: FaceFile[] = [];
-  const ranges: number[][] = [];
-  for (const weight of WEIGHTS) {
-    const bytes = await subsetWeight(weight, text, requested);
-    const codes = [...codesInFont(asBuffer(await convert(bytes, 'sfnt')))].toSorted((left, right) => left - right);
-    ranges.push(codes);
-    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
-    const filename = `noto-sans-jp-${weight}-${hash}.woff2`;
-    await writeFile(path.join(outDir, filename), bytes);
-    faces.push({ weight, href: `/fonts/${filename}` });
+  const writtenFiles = new Set<string>();
+  const distDir = path.join(appDir, 'dist');
+  if (path.resolve(outDir) !== path.join(distDir, 'fonts')) {
+    const requested = await scannedCharacters();
+    const css = await writeFacesCss(sourceFaces, requested, outDir, 8000, writtenFiles, true);
+    await writeFile(path.join(outDir, STYLESHEET_NAME), css);
+    return;
   }
 
-  const first = ranges[0] ?? [];
-  const shared = first.filter((code) => code >= 0x80 && ranges.every((range) => range.includes(code)));
-  const css = fontFaceCss(faces, unicodeRange(shared));
-  await writeFile(path.join(outDir, STYLESHEET_NAME), css);
+  const htmlPages = await walk(distDir, true);
+  let inlined = 0;
 
-  const distDir = path.join(appDir, 'dist');
-  if (path.resolve(outDir) === path.join(distDir, 'fonts')) {
-    const htmlPages = await walk(distDir, true);
-    let inlined = 0;
-    await Promise.all(htmlPages.map(async (file) => {
-      const html = await readFile(file, 'utf8');
-      const next = inlineJaFontHtml(html, css);
-      if (next !== html) {
-        inlined += 1;
-        await writeFile(file, next);
-      }
-    }));
-    if (inlined === 0) {
-      throw new Error('no built HTML files contained the data-ja-font link to inline');
+  for (const file of htmlPages) {
+    const html = await readFile(file, 'utf8');
+    if (!html.includes('data-ja-font')) continue;
+
+    const requested = collectPageCharacters(html);
+    if (requested.length === 0) continue;
+
+    const css = await writeFacesCss(sourceFaces, requested, outDir, 1000, writtenFiles, false);
+    const next = inlineJaFontHtml(html, css);
+    if (next !== html) {
+      inlined += 1;
+      await writeFile(file, next);
     }
   }
+
+  if (inlined === 0) {
+    throw new Error('no built HTML files contained the data-ja-font link to inline');
+  }
+  process.stdout.write(`${JSON.stringify({ pages: inlined, files: writtenFiles.size })}\n`);
 }
 
 if (import.meta.main) {

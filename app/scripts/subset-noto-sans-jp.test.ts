@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   collectCharacters,
+  collectPageCharacters,
   decodeEntities,
   fontFaceCss,
   inlineJaFontHtml,
@@ -23,6 +24,13 @@ describe('Japanese font subset', () => {
   it('reads a numeric character reference as the character it names', () => {
     expect(decodeEntities('&#x6F22;')).toBe('漢');
     expect(collectCharacters(['&#x9F8D;']).includes('龍'.codePointAt(0) ?? 0)).toBe(true);
+  });
+
+  it('collects only visible non-ASCII characters for a per-page subset', () => {
+    const html = '<head><style>.x{content:"龍"}</style><script>const s = "虎";</script></head><body><!-- 鶴 --><p>Hello 漢字&#x3002;</p></body>';
+    const chars = collectPageCharacters(html).map((code) => String.fromCodePoint(code));
+
+    expect(chars).toEqual(['。', '字', '漢']);
   });
 
   it('writes one optional face per weight and collapses neighbouring code points', () => {

@@ -6,7 +6,12 @@ publishedAt: 2026-12-13
 
 import RichLinkCard from '../../../../components/RichLinkCard.astro';
 import SiteImage from '../../../../components/SiteImage.astro';
+import SiteVideo from '../../../../components/SiteVideo.astro';
 import chocozapContractEmail from '../../../../assets/life/broadening-my-shoulders/chocozap-contract-complete-2026-08-11.png';
+import guitarSessionPoster from '../../../../assets/life/broadening-my-shoulders/guitar-session-poster.jpg';
+import guitarSessionVideo from '../../../../assets/life/broadening-my-shoulders/guitar-session.mp4';
+import molkkyPoster from '../../../../assets/life/broadening-my-shoulders/molkky-poster.jpg';
+import molkkyVideo from '../../../../assets/life/broadening-my-shoulders/molkky.mp4';
 import aeronDeskPhoto from '../../../../assets/life/broadening-my-shoulders/x-my-new-gear-2024-05-12.webp';
 
 2 年半前、ハーマンミラーのアーロンチェア リマスタードを銀座店で買った。色はオニキスで、脚はアルミにカスタムした。アーロンチェアを知っている人なら知っていると思うが、サイズは 3 つある。私は無難に真ん中を選んだ。
@@ -48,5 +53,25 @@ import aeronDeskPhoto from '../../../../assets/life/broadening-my-shoulders/x-my
 ただ、私は筋トレの素人だ。食事制限の知識も、筋トレの正しいやり方も、正しい走り方も知らない。自分の中でできることが増えて、それが自己肯定感につながった、というだけの話である。
 
 そんなこんなで 4 ヶ月運動を続けてみたら、仕事でイライラすることが減った。未来への不安も少しずつ減っている気がする。もともと大事だと思っていた家族のことも、今まで以上に考えられるようになった。
+
+以前は、空いた時間のほとんどをプログラミングに使っていた。ただ、プログラミングはかけた時間すべてが成果になるわけではない。その時間の一部を運動に充ててみたら、単純に気分がよくなった。たぶんセロトニンが出ている。プログラミング以外にも、自分の生活を豊かにしてくれるものができてよかったと思う。
+
+運動をきっかけに、最近は他にもいろいろやるようになった。友人と紅葉を見ながら公園でアコースティックギターのセッションをした。
+
+<SiteVideo
+  src={guitarSessionVideo}
+  poster={guitarSessionPoster}
+  ariaLabel="友人と公園でアコースティックギターのセッションをしている動画"
+/>
+
+エンジニアコミュニティの App 大学（旧 Flutter 大学）で、モルックにも参加してみた。
+
+<SiteVideo
+  src={molkkyVideo}
+  poster={molkkyPoster}
+  ariaLabel="App 大学のメンバーと公園でモルックをしている動画"
+/>
+
+プログラミング以外のことを考えている時間が増えたことで、プログラミングにかける時間の密度が上がった。結果として、成果も出てきている。
 
 これからも自分のペースで続けていくと思う。

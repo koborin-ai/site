@@ -319,6 +319,11 @@
   display: block;
 }
 
+.sl-markdown-content picture.image-compact {
+  max-width: min(560px, var(--measure, 100%));
+  margin-inline: auto;
+}
+
 .sl-markdown-content picture > img {
   display: block;
   max-width: 100%;

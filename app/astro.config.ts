@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { rehypeDiagrams } from "./src/plugins/rehype-diagrams.ts";
 import { rehypeHeadingAnchors } from "./src/plugins/rehype-heading-anchors.ts";
 import { remarkAsides, remarkRestoreDirectives } from "./src/plugins/remark-asides.ts";
+import { remarkLcpImage } from "./src/plugins/remark-lcp-image.ts";
 
 export default defineConfig({
   site: "https://koborin.ai",
@@ -27,7 +28,7 @@ export default defineConfig({
       defaultColor: false,
     },
     processor: unified({
-      remarkPlugins: [remarkGfm, remarkDirective, remarkAsides, remarkRestoreDirectives],
+      remarkPlugins: [remarkGfm, remarkDirective, remarkAsides, remarkRestoreDirectives, remarkLcpImage],
       rehypePlugins: [rehypeDiagrams, rehypeHeadingAnchors],
     }),
   },

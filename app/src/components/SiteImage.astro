@@ -14,6 +14,8 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   variant: Variant;
+  /** Promote an above-the-fold LCP image to eager loading with high fetch priority. */
+  priority?: boolean;
   /** preset を上書きする escape hatch。基本は使わない */
   widths?: number[];
   /** preset を上書きする escape hatch */
@@ -38,12 +40,12 @@ interface Preset {
   pictureClass?: string;
 }
 
-const { src, alt, variant, widths, loading, sizes, fetchpriority, class: className, style } = Astro.props;
+const { src, alt, variant, priority = false, widths, loading, sizes, fetchpriority, class: className, style } = Astro.props;
 
 const PRESETS: Record<Variant, Preset> = {
   card: {
     widths: [160, 320, 480],
-    sizes: '(max-width: 768px) 100vw, 160px',
+    sizes: '(max-width: 600px) 100vw, 120px',
     formats: ['avif', 'webp'] as const,
     quality: 85,
     loading: 'lazy' as const,
@@ -78,9 +80,9 @@ const PRESETS: Record<Variant, Preset> = {
 
 const preset = PRESETS[variant];
 const finalWidths = widths ?? [...preset.widths];
-const finalLoading = loading ?? preset.loading;
+const finalLoading = loading ?? (priority ? 'eager' : preset.loading);
 const finalSizes = sizes ?? preset.sizes;
-const finalFetchpriority = fetchpriority ?? preset.fetchpriority;
+const finalFetchpriority = fetchpriority ?? (priority ? 'high' : preset.fetchpriority);
 ---
 
 <Picture

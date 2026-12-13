@@ -10,9 +10,10 @@ interface Props {
   description: string;
   image?: ImageMetadata;
   imageAlt?: string;
+  priority?: boolean;
 }
 
-const { href, title, description, image, imageAlt } = Astro.props;
+const { href, title, description, image, imageAlt, priority = false } = Astro.props;
 const displayTitle = title?.trim();
 const displayDescription = description?.trim();
 if (!displayTitle || !displayDescription) {
@@ -34,7 +35,7 @@ const altText = imageAlt?.trim() ?? '';
   {image ? (
     <>
       <span class="thumb">
-        <SiteImage src={image} alt={altText} variant="card" />
+        <SiteImage src={image} alt={altText} variant="card" priority={priority} />
       </span>
       <span class="body">
         <span class="title">{displayTitle}</span>

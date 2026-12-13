@@ -28,4 +28,21 @@ describe('SiteImage', () => {
     expect(html).toContain('sizes="(max-width: 768px) 100vw, 800px"');
     expect(html).toContain(`alt="${alt}"`);
   });
+
+  it('loads eagerly with high fetchpriority when priority is set, and defaults to lazy', async () => {
+    const container = await AstroContainer.create();
+    const defaultHtml = await container.renderToString(SiteImage, {
+      props: { src: contractEmail, alt, variant: 'card' },
+    });
+    const priorityHtml = await container.renderToString(SiteImage, {
+      props: { src: contractEmail, alt, variant: 'card', priority: true },
+    });
+
+    expect(defaultHtml).toContain('loading="lazy"');
+    expect(defaultHtml).toContain('fetchpriority="auto"');
+    expect(defaultHtml).toContain('sizes="(max-width: 600px) 100vw, 120px"');
+    expect(priorityHtml).toContain('loading="eager"');
+    expect(priorityHtml).toContain('fetchpriority="high"');
+    expect(priorityHtml).toContain('decoding="async"');
+  });
 });

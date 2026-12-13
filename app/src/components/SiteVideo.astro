@@ -1,0 +1,45 @@
+---
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: string;
+  poster: ImageMetadata;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const { src, poster, ariaLabel, class: className } = Astro.props;
+const width = poster.width;
+const height = poster.height;
+---
+
+<video
+  class:list={['site-video', className]}
+  poster={poster.src}
+  width={width}
+  height={height}
+  controls
+  playsinline
+  preload="none"
+  aria-label={ariaLabel}
+  style={`aspect-ratio: ${width} / ${height};`}
+>
+  <source src={src} type="video/mp4" />
+</video>
+
+<style>
+  .site-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-block: 28px;
+    border-radius: var(--prose-radius);
+    background: #000;
+  }
+
+  @media print {
+    .site-video {
+      break-inside: avoid;
+    }
+  }
+</style>

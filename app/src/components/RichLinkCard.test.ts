@@ -85,7 +85,27 @@ describe('RichLinkCard', () => {
     expect(html).toContain('has-image');
     expect(html).toContain('<picture');
     expect(html).toContain('alt="My desk the day the Aeron arrived"');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('fetchpriority="auto"');
     expect(html).toContain('x.com');
+  });
+
+  it('forwards priority to SiteImage for above-the-fold thumbnails', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(RichLinkCard, {
+      props: {
+        href: 'https://x.com/fender_kn/status/1789496151378710743',
+        title: 'my new gear… — Nozomi Koborinai (@fender_kn)',
+        description: 'X post from when the Aeron Chair Remastered arrived (May 12, 2024).',
+        image: aeronDeskPhoto,
+        imageAlt: 'My desk the day the Aeron arrived',
+        priority: true,
+      },
+    });
+
+    expect(html).toContain('loading="eager"');
+    expect(html).toContain('fetchpriority="high"');
+    expect(html).toContain('decoding="async"');
   });
 
   it('supports relative internal links without target=_blank', async () => {

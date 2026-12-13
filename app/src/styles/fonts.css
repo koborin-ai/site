@@ -1,19 +1,71 @@
 @font-face {
   font-family: "Geist";
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
   font-weight: 100 900;
   src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
+  font-family: "Geist Fallback";
+  font-style: normal;
+  font-weight: 100 599;
+  font-display: swap;
+  src: local("Arial"), local("Liberation Sans"), local("Arimo"), local("Roboto");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  size-adjust: 104%;
+  ascent-override: 96.63%;
+  descent-override: 28.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Roboto Bold");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  size-adjust: 104%;
+  ascent-override: 96.63%;
+  descent-override: 28.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback DejaVu";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: local("DejaVu Sans");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  size-adjust: 91%;
+  ascent-override: 110.44%;
+  descent-override: 32.42%;
+  line-gap-override: 0%;
+}
+
+@font-face {
   font-family: "Geist Mono";
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
   font-weight: 100 900;
   src: url("../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist Mono Fallback";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: local("Menlo"), local("Consolas"), local("Liberation Mono"), local("DejaVu Sans Mono"), local("Courier New");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  size-adjust: 100%;
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -22,6 +74,7 @@
   font-weight: 400;
   font-display: swap;
   src: local("Hiragino Sans"), local("Hiragino Kaku Gothic ProN"), local("Yu Gothic Medium"), local("YuGothic Medium"), local("Yu Gothic"), local("YuGothic"), local("Noto Sans CJK JP"), local("Noto Sans JP"), local("Meiryo");
+  unicode-range: U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+4E00-9FFF, U+FF00-FFEF, U+1F200-1F2FF;
   size-adjust: 100%;
   ascent-override: 116%;
   descent-override: 28.8%;
@@ -34,6 +87,7 @@
   font-weight: 500;
   font-display: swap;
   src: local("Hiragino Sans"), local("Hiragino Kaku Gothic ProN"), local("Yu Gothic Medium"), local("YuGothic Medium"), local("Yu Gothic"), local("YuGothic"), local("Noto Sans CJK JP"), local("Noto Sans JP"), local("Meiryo");
+  unicode-range: U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+4E00-9FFF, U+FF00-FFEF, U+1F200-1F2FF;
   size-adjust: 100%;
   ascent-override: 116%;
   descent-override: 28.8%;

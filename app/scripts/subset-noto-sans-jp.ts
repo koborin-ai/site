@@ -124,11 +124,24 @@ export function fontFaceCss(faces: readonly FaceFile[], range: string): string {
   font-family: "Noto Sans JP";
   font-style: normal;
   font-weight: ${face.weight};
-  font-display: swap;
+  font-display: optional;
   src: url("${face.href}") format("woff2");
   unicode-range: ${range};
 }`).join('\n\n')}
 `;
+}
+
+export function minifyFontFaceCss(css: string): string {
+  return css
+    .replace(/\s*\n\s*/g, '')
+    .replace(/\s*([{}:;,])\s*/g, '$1')
+    .replace(/;}/g, '}');
+}
+
+const JA_FONT_LINK = /<link\b[^>]*\bdata-ja-font(?:\s*=\s*"[^"]*")?[^>]*>/g;
+
+export function inlineJaFontHtml(html: string, css: string): string {
+  return html.replace(JA_FONT_LINK, `<style>${minifyFontFaceCss(css)}</style>`);
 }
 
 function asBuffer(bytes: Uint8Array): Buffer {
@@ -348,8 +361,26 @@ export async function writeSubset(outDir: string): Promise<void> {
   }
 
   const first = ranges[0] ?? [];
-  const shared = first.filter((code) => ranges.every((range) => range.includes(code)));
-  await writeFile(path.join(outDir, STYLESHEET_NAME), fontFaceCss(faces, unicodeRange(shared)));
+  const shared = first.filter((code) => code >= 0x80 && ranges.every((range) => range.includes(code)));
+  const css = fontFaceCss(faces, unicodeRange(shared));
+  await writeFile(path.join(outDir, STYLESHEET_NAME), css);
+
+  const distDir = path.join(appDir, 'dist');
+  if (path.resolve(outDir) === path.join(distDir, 'fonts')) {
+    const htmlPages = await walk(distDir, true);
+    let inlined = 0;
+    await Promise.all(htmlPages.map(async (file) => {
+      const html = await readFile(file, 'utf8');
+      const next = inlineJaFontHtml(html, css);
+      if (next !== html) {
+        inlined += 1;
+        await writeFile(file, next);
+      }
+    }));
+    if (inlined === 0) {
+      throw new Error('no built HTML files contained the data-ja-font link to inline');
+    }
+  }
 }
 
 if (import.meta.main) {

@@ -115,7 +115,7 @@ Set `draft: true` while the page is unfinished. The production build, the home l
 
 Add the new public URL to `app/scripts/routes-baseline.txt`. The build fails when a baseline URL is missing from the build, or when the build emits an unexpected URL.
 
-Use `SiteImage` for an image file under `app/src/assets/`. Set `variant` to `inline` in an article, `card` on a list, or `thumbnail` for a small image.
+Use `SiteImage` for an image file under `app/src/assets/`. Set `variant` to `inline` in an article, `compact` for a narrower article image, `card` on a list, or `thumbnail` for a small image.
 
 The build draws `/og/<page path>.webp` from an article title. Home and about use `/og/koborin-ai-hero.webp`. Every other page uses `/og/index.webp`. The build draws those two cards as well.
 

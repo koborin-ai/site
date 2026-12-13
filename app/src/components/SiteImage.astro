@@ -8,7 +8,7 @@
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
-export type Variant = 'card' | 'thumbnail' | 'inline';
+export type Variant = 'card' | 'thumbnail' | 'inline' | 'compact';
 
 interface Props {
   src: ImageMetadata;
@@ -55,6 +55,15 @@ const PRESETS = {
     loading: 'lazy' as const,
     fetchpriority: 'auto' as const,
   },
+  compact: {
+    widths: [400, 560, 800, 1120],
+    sizes: '(max-width: 608px) 100vw, 560px',
+    formats: ['webp'] as const,
+    quality: 85,
+    loading: 'lazy' as const,
+    fetchpriority: 'auto' as const,
+    pictureClass: 'image-compact',
+  },
 } as const;
 
 const preset = PRESETS[variant];
@@ -73,6 +82,7 @@ const finalFetchpriority = fetchpriority ?? preset.fetchpriority;
   quality={preset.quality}
   loading={finalLoading}
   fetchpriority={finalFetchpriority}
+  pictureAttributes={'pictureClass' in preset ? { class: preset.pictureClass } : undefined}
   class={className}
   style={style}
 />

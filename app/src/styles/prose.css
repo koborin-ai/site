@@ -22,6 +22,11 @@
   max-width: none;
 }
 
+.sl-markdown-content picture.image-compact {
+  max-width: min(100%, var(--measure, 100%), 560px);
+  margin-inline: auto;
+}
+
 .sl-markdown-content > * + * {
   margin-top: 1em;
 }

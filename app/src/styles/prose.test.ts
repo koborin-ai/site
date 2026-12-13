@@ -24,6 +24,7 @@ const FIXTURE = [
   ].join('\n')),
   '<figure class="theme-figure"><picture><img class="theme-light" alt=""></picture>'
     + '<picture><img class="theme-dark" alt=""></picture><figcaption>caption</figcaption></figure>',
+  '<picture class="image-compact"><img alt=""></picture>',
   '<details>\n<summary>more</summary>\n\nhidden\n\n</details>',
 ].join('\n\n');
 

@@ -92,7 +92,7 @@ export interface Talk {
   year: number;
   event: Record<Locale, string>;
   title: Record<Locale, string>;
-  link?: { kind: TalkKind; href: string };
+  link?: { kind: TalkKind; href: Record<Locale, string> };
   attendees?: number;
   onHome: boolean;
 }
@@ -101,7 +101,7 @@ function talk(input: {
   date: string;
   event: Record<Locale, string>;
   title: Record<Locale, string>;
-  link?: { kind: TalkKind; href: string };
+  link?: { kind: TalkKind; href: string | Record<Locale, string> };
   onHome?: boolean;
   attendees?: number;
 }): Talk {
@@ -115,12 +115,30 @@ function talk(input: {
     event,
     title,
     onHome,
-    ...(link ? { link } : {}),
+    ...(link
+      ? { link: { kind: link.kind, href: typeof link.href === 'string' ? { en: link.href, ja: link.href } : link.href } }
+      : {}),
     ...(attendees !== undefined ? { attendees } : {}),
   };
 }
 
 export const talks: readonly Talk[] = [
+  talk({
+    date: '2026/11',
+    event: {
+      en: 'App University (formerly Flutter University) Solo Dev Showcase',
+      ja: 'App 大学（旧 Flutter 大学）個人開発発表会',
+    },
+    title: { en: 'What I thought while building Dart IaC', ja: 'AI 時代に Dart の IaC を個人開発して考えたこと' },
+    link: {
+      kind: 'slides',
+      href: {
+        en: 'https://speakerdeck.com/coborinai/what-i-thought-while-building-dart-iac',
+        ja: 'https://speakerdeck.com/coborinai/ai-jidai-dart-iac',
+      },
+    },
+    attendees: 10,
+  }),
   talk({
     date: '2026/07',
     event: { en: 'FlutterGakkai (10th)', ja: '第10回 FlutterGakkai' },

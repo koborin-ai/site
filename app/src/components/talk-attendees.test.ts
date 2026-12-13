@@ -11,6 +11,19 @@ const origin = 'https://koborin.ai';
 
 const oracle = [
   {
+    href: {
+      en: 'https://speakerdeck.com/coborinai/what-i-thought-while-building-dart-iac',
+      ja: 'https://speakerdeck.com/coborinai/ai-jidai-dart-iac',
+    },
+    title: { en: 'What I thought while building Dart IaC', ja: 'AI 時代に Dart の IaC を個人開発して考えたこと' },
+    event: {
+      en: 'App University (formerly Flutter University) Solo Dev Showcase',
+      ja: 'App 大学（旧 Flutter 大学）個人開発発表会',
+    },
+    meta: { en: 'Nov · 10 people · Slides', ja: '11月 · 10 人 · スライド' },
+    attendees: 10,
+  },
+  {
     href: 'https://speakerdeck.com/coborinai/type-safe-iac-for-dart',
     event: { en: 'FlutterGakkai (10th)', ja: '第10回 FlutterGakkai' },
     meta: { en: 'Jul · 56 people · Slides', ja: '07月 · 56 人 · スライド' },
@@ -81,22 +94,26 @@ const oracle = [
 
 const homeRows: Record<Locale, readonly { event: string; meta: string }[]> = {
   en: [
+    { event: 'App University (formerly Flutter University) Solo Dev Showcase', meta: '2026/11 · Slides' },
     { event: 'FlutterGakkai (10th)', meta: '2026/07 · Slides' },
     { event: 'Google I/O Extended Tokyo 2025', meta: '2025/07 · Video' },
     { event: 'FlutterGakkai (7th)', meta: '2025/02 · Video' },
-    { event: 'GDG DevFest Tokyo 2024', meta: '2024/11 · Slides' },
   ],
   ja: [
+    { event: 'App 大学（旧 Flutter 大学）個人開発発表会', meta: '2026/11 · スライド' },
     { event: '第10回 FlutterGakkai', meta: '2026/07 · スライド' },
     { event: 'Google I/O Extended Tokyo 2025', meta: '2025/07 · 動画' },
     { event: 'FlutterGakkai（第7回）', meta: '2025/02 · 動画' },
-    { event: 'GDG DevFest Tokyo 2024', meta: '2024/11 · スライド' },
   ],
 };
 
 function linkedHref(rowHtml: string): string | undefined {
   const raw = rowHtml.match(/<a class="row" href="([^"]*)"/)?.[1];
   return raw?.replaceAll('&amp;', '&');
+}
+
+function linkedTitle(rowHtml: string): string | undefined {
+  return rowHtml.match(/<span class="link-text">([^<]*)<\/span>/)?.[1];
 }
 
 function listItems(html: string): { event: string; meta: string; html: string }[] {
@@ -143,13 +160,15 @@ describe('talk meta line', () => {
       });
       const rows = listItems(html);
       expect(rows).toHaveLength(oracle.length);
-      expect(html.match(/<a class="row"/g)).toHaveLength(7);
+      expect(html.match(/<a class="row"/g)).toHaveLength(8);
 
       for (const row of oracle) {
         const matches = rows.filter((item) => item.event === row.event[locale]);
         expect(matches, row.event[locale]).toHaveLength(1);
         expect(matches[0]?.meta).toBe(row.meta[locale]);
-        expect(linkedHref(matches[0]?.html ?? '')).toBe('href' in row ? row.href : undefined);
+        const href = 'href' in row ? (typeof row.href === 'string' ? row.href : row.href[locale]) : undefined;
+        expect(linkedHref(matches[0]?.html ?? '')).toBe(href);
+        if ('title' in row) expect(linkedTitle(matches[0]?.html ?? '')).toBe(row.title[locale]);
       }
     });
   });
@@ -164,8 +183,11 @@ describe('talk meta line', () => {
       const slice = homeTalksSlice(html, locale);
 
       expect(listItems(slice).map(({ event, meta }) => ({ event, meta }))).toEqual(homeRows[locale]);
+      const newest = listItems(slice)[0]?.html ?? '';
+      expect(linkedHref(newest)).toBe(oracle[0].href[locale]);
+      expect(linkedTitle(newest)).toBe(oracle[0].title[locale]);
       for (const row of oracle) {
-        expect(slice).not.toMatch(new RegExp(`(^|\\D)${row.attendees}(\\D|$)`));
+        expect(slice).not.toMatch(new RegExp(`(^|\\D)${row.attendees} (people|人)`));
       }
     });
   });
@@ -187,7 +209,7 @@ describe('talk meta line', () => {
 
   it('shows the destination without an audience', async () => {
     const html = await container.renderToString(TalkList, {
-      props: { talks: [{ ...sample, link: { kind: 'video', href: 'https://example.com/v' } }], locale: 'ja', where: 'list' },
+      props: { talks: [{ ...sample, link: { kind: 'video', href: { en: 'https://example.com/v', ja: 'https://example.com/v' } } }], locale: 'ja', where: 'list' },
     });
     expect(listItems(html).map((item) => item.meta)).toEqual(['09月 · 動画']);
   });

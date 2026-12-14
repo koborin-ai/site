@@ -18,6 +18,10 @@ const SOURCE_FILE: Record<FontWeight, string> = {
 };
 
 export const STYLESHEET_NAME = 'noto-sans-jp.css';
+export const MIN_SITE_SUBSET_BYTES = 8000;
+export const MAX_SITE_SUBSET_BYTES = 600000;
+export const MIN_PAGE_SUBSET_BYTES = 1000;
+export const MAX_PAGE_SUBSET_BYTES = 140000;
 
 const TEXT_EXTENSIONS = new Set(['.md', '.mdx', '.astro', '.ts', '.css', '.json', '.txt', '.svg', '.html']);
 
@@ -55,9 +59,44 @@ type FaceFile = { weight: FontWeight; href: string };
 
 type VerticalMetrics = { unitsPerEm: number; ascent: number; descent: number; lineGap: number };
 
+export type SourceFace = {
+  readonly weight: FontWeight;
+  readonly bytes: Buffer;
+  readonly statKey: string;
+  readonly codes: Set<number>;
+};
+
+export type InlinedNotoFace = {
+  readonly weight: number;
+  readonly display: string;
+  readonly href: string;
+  readonly unicodeRange: string;
+};
+
+export type JaFontViolationRule =
+  | 'unresolved-ja-font-link'
+  | 'unexpected-ja-font'
+  | 'missing-font-face'
+  | 'invalid-font-display'
+  | 'missing-font-file'
+  | 'subset-byte-budget'
+  | 'missing-glyphs'
+  | 'unused-glyphs'
+  | 'invalid-unicode-range'
+  | 'ascii-unicode-range'
+  | 'incomplete-unicode-range'
+  | 'unused-unicode-range'
+  | 'orphan-font-file';
+
+export type JaFontViolation = {
+  readonly file: string;
+  readonly rule: JaFontViolationRule;
+  readonly message: string;
+};
+
 export function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (entity, body: string) => {
-    const code = body.startsWith('#x')
+  return text.replace(/&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (entity, body: string) => {
+    const code = body.startsWith('#x') || body.startsWith('#X')
       ? Number.parseInt(body.slice(2), 16)
       : body.startsWith('#')
         ? Number.parseInt(body.slice(1), 10)
@@ -126,6 +165,22 @@ export function unicodeRange(codes: readonly number[]): string {
   return parts.join(', ');
 }
 
+export function parseUnicodeRange(range: string): Set<number> {
+  const codes = new Set<number>();
+  const trimmed = range.trim();
+  if (trimmed === '') throw new Error('unicode-range is empty');
+  for (const part of trimmed.split(',')) {
+    const token = part.trim();
+    const match = /^U\+([0-9A-Fa-f]{1,6})(?:-([0-9A-Fa-f]{1,6}))?$/.exec(token);
+    if (!match) throw new Error(`invalid unicode-range token "${token}"`);
+    const start = Number.parseInt(match[1] ?? '', 16);
+    const end = match[2] !== undefined ? Number.parseInt(match[2], 16) : start;
+    if (end < start || end > 0x10ffff) throw new Error(`invalid unicode-range bounds "${token}"`);
+    for (let code = start; code <= end; code += 1) codes.add(code);
+  }
+  return codes;
+}
+
 export function verticalOverrides(metrics: VerticalMetrics): { ascent: string; descent: string; lineGap: string } {
   const format = (value: number) => {
     const percent = Math.round((Math.abs(value) / metrics.unitsPerEm) * 1000) / 10;
@@ -153,14 +208,48 @@ export function minifyFontFaceCss(css: string): string {
     .replace(/;}/g, '}');
 }
 
-const JA_FONT_LINK = /<link\b[^>]*\bdata-ja-font(?:\s*=\s*"[^"]*")?[^>]*>/g;
+const JA_FONT_LINK_PATTERN = '<link\\b[^>]*\\bdata-ja-font(?:\\s*=\\s*"[^"]*")?[^>]*>';
+const JA_FONT_LINK = new RegExp(JA_FONT_LINK_PATTERN, 'g');
+const HAS_JA_FONT_LINK = new RegExp(JA_FONT_LINK_PATTERN);
+const JA_FONT_STYLESHEET_LINK = /<link\b[^>]*\bhref\s*=\s*["']\/fonts\/noto-sans-jp\.css["'][^>]*>/i;
 
 export function inlineJaFontHtml(html: string, css: string): string {
   return html.replace(JA_FONT_LINK, `<style>${minifyFontFaceCss(css)}</style>`);
 }
 
+export function extractInlinedNotoFaces(html: string): InlinedNotoFace[] {
+  const faces: InlinedNotoFace[] = [];
+  for (const styleMatch of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    const css = styleMatch[1] ?? '';
+    for (const faceMatch of css.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
+      const body = faceMatch[1] ?? '';
+      const family = /font-family\s*:\s*["']?([^;"']+)["']?/i.exec(body)?.[1]?.trim();
+      if (family !== 'Noto Sans JP') continue;
+      const weightRaw = /font-weight\s*:\s*(\d+)/i.exec(body)?.[1];
+      const display = /font-display\s*:\s*([a-z-]+)/i.exec(body)?.[1]?.trim() ?? '';
+      const href = /src\s*:\s*url\(\s*["']?([^"')]+)["']?\s*\)/i.exec(body)?.[1]?.trim() ?? '';
+      const range = /unicode-range\s*:\s*([^;]+)/i.exec(body)?.[1]?.trim() ?? '';
+      faces.push({
+        weight: weightRaw !== undefined ? Number.parseInt(weightRaw, 10) : Number.NaN,
+        display,
+        href,
+        unicodeRange: range,
+      });
+    }
+  }
+  return faces;
+}
+
 function asBuffer(bytes: Uint8Array): Buffer {
   return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+}
+
+let sfntConversionQueue: Promise<unknown> = Promise.resolve();
+
+export function woff2ToSfnt(bytes: Uint8Array): Promise<Buffer> {
+  const task = sfntConversionQueue.then(async () => asBuffer(await convert(bytes, 'sfnt')));
+  sfntConversionQueue = task.catch(() => undefined);
+  return task;
 }
 
 function viewOf(bytes: Uint8Array): DataView {
@@ -303,18 +392,15 @@ function assertFallback(css: string, metrics: VerticalMetrics): void {
   }
 }
 
-type SourceFace = {
-  readonly weight: FontWeight;
-  readonly bytes: Buffer;
-  readonly statKey: string;
-  readonly codes: Set<number>;
-};
-
-async function loadSourceFace(weight: FontWeight): Promise<SourceFace> {
+export async function loadSourceFace(weight: FontWeight): Promise<SourceFace> {
   const inputPath = sourcePath(weight);
   const [bytes, info] = await Promise.all([readFile(inputPath), stat(inputPath)]);
-  const codes = codesInFont(asBuffer(await convert(bytes, 'sfnt')));
+  const codes = codesInFont(await woff2ToSfnt(bytes));
   return { weight, bytes, statKey: `${weight}\0${info.size}\0${info.mtimeMs}`, codes };
+}
+
+function formatCodeSample(codes: readonly number[]): string {
+  return codes.slice(0, 12).map((code) => `U+${hex(code)}`).join(', ');
 }
 
 async function subsetWeight(
@@ -322,6 +408,7 @@ async function subsetWeight(
   text: string,
   requested: readonly number[],
   minBytes: number,
+  maxBytes: number,
   logSummary: boolean,
 ): Promise<{ bytes: Buffer; codes: number[] }> {
   const key = createHash('sha256')
@@ -339,15 +426,14 @@ async function subsetWeight(
     bytes = asBuffer(await subsetFont(face.bytes, text, { targetFormat: 'woff2' }));
   }
 
-  if (bytes.byteLength < minBytes || bytes.byteLength > 600000) {
-    throw new Error(`weight ${face.weight} subset is ${bytes.byteLength} bytes`);
+  if (bytes.byteLength < minBytes || bytes.byteLength > maxBytes) {
+    throw new Error(`weight ${face.weight} subset is ${bytes.byteLength} bytes (expected ${minBytes}..${maxBytes})`);
   }
 
-  const subsetCodes = codesInFont(asBuffer(await convert(bytes, 'sfnt')));
+  const subsetCodes = codesInFont(await woff2ToSfnt(bytes));
   const missing = requested.filter((code) => face.codes.has(code) && !subsetCodes.has(code));
   if (missing.length > 0) {
-    const sample = missing.slice(0, 12).map((code) => `U+${code.toString(16).toUpperCase()}`).join(', ');
-    throw new Error(`weight ${face.weight} dropped ${missing.length} glyphs that the source font has (${sample})`);
+    throw new Error(`weight ${face.weight} dropped ${missing.length} glyphs that the source font has (${formatCodeSample(missing)})`);
   }
 
   await mkdir(cacheDir, { recursive: true });
@@ -377,6 +463,7 @@ async function writeFacesCss(
   requested: readonly number[],
   outDir: string,
   minBytes: number,
+  maxBytes: number,
   writtenFiles: Set<string>,
   logSummary: boolean,
 ): Promise<string> {
@@ -385,7 +472,7 @@ async function writeFacesCss(
   const ranges: number[][] = [];
 
   for (const source of sourceFaces) {
-    const { bytes, codes } = await subsetWeight(source, text, requested, minBytes, logSummary);
+    const { bytes, codes } = await subsetWeight(source, text, requested, minBytes, maxBytes, logSummary);
     ranges.push(codes);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
     const filename = `noto-sans-jp-${source.weight}-${hash}.woff2`;
@@ -401,9 +488,196 @@ async function writeFacesCss(
   return fontFaceCss(faces, unicodeRange(shared));
 }
 
+export async function auditBuiltJaFonts(
+  distDir: string,
+  providedSources?: readonly SourceFace[],
+): Promise<JaFontViolation[]> {
+  const sourceFaces = providedSources ?? await Promise.all(WEIGHTS.map((weight) => loadSourceFace(weight)));
+  const sourceByWeight = new Map<number, SourceFace>(sourceFaces.map((face) => [face.weight, face]));
+  const fontsDir = path.resolve(distDir, 'fonts');
+  const htmlPages = (await walk(distDir, true)).toSorted();
+  const referencedFonts = new Set<string>();
+  const fontCache = new Map<string, { readonly bytes: number; readonly codes: Set<number> } | null>();
+  const violations: JaFontViolation[] = [];
+
+  async function inspectFont(href: string): Promise<{ readonly filename: string; readonly info: { readonly bytes: number; readonly codes: Set<number> } | null }> {
+    if (!href.startsWith('/fonts/')) return { filename: '', info: null };
+    const filename = href.slice('/fonts/'.length);
+    const fullPath = path.resolve(fontsDir, filename);
+    if (path.dirname(fullPath) !== fontsDir) return { filename: '', info: null };
+    referencedFonts.add(filename);
+    if (fontCache.has(filename)) return { filename, info: fontCache.get(filename) ?? null };
+    try {
+      const bytes = asBuffer(await readFile(fullPath));
+      const codes = codesInFont(await woff2ToSfnt(bytes));
+      const info = { bytes: bytes.byteLength, codes };
+      fontCache.set(filename, info);
+      return { filename, info };
+    } catch {
+      fontCache.set(filename, null);
+      return { filename, info: null };
+    }
+  }
+
+  for (const file of htmlPages) {
+    const rel = path.relative(distDir, file).split(path.sep).join('/');
+    const html = await readFile(file, 'utf8');
+
+    if (HAS_JA_FONT_LINK.test(html) || JA_FONT_STYLESHEET_LINK.test(html)) {
+      violations.push({
+        file: rel,
+        rule: 'unresolved-ja-font-link',
+        message: 'built HTML still contains a data-ja-font or /fonts/noto-sans-jp.css <link>.',
+      });
+    }
+
+    const faces = extractInlinedNotoFaces(html);
+    if (!rel.startsWith('ja/')) {
+      if (faces.length > 0) {
+        violations.push({
+          file: rel,
+          rule: 'unexpected-ja-font',
+          message: `non-Japanese page inlined ${faces.length} Noto Sans JP @font-face rule(s).`,
+        });
+      }
+      continue;
+    }
+
+    const pageCodes = collectPageCharacters(html);
+    const pageCodeSet = new Set(pageCodes);
+    const sharedExpected = pageCodes.filter((code) => sourceFaces.every((source) => source.codes.has(code)));
+    const facesByWeight = new Map<number, InlinedNotoFace[]>();
+    for (const face of faces) {
+      if (!sourceByWeight.has(face.weight)) {
+        violations.push({
+          file: rel,
+          rule: 'unexpected-ja-font',
+          message: `unexpected Noto Sans JP @font-face weight "${String(face.weight)}".`,
+        });
+        continue;
+      }
+      const list = facesByWeight.get(face.weight) ?? [];
+      list.push(face);
+      facesByWeight.set(face.weight, list);
+    }
+
+    for (const weight of WEIGHTS) {
+      const matches = facesByWeight.get(weight) ?? [];
+      if (matches.length !== 1) {
+        violations.push({
+          file: rel,
+          rule: 'missing-font-face',
+          message: `expected 1 inlined Noto Sans JP @font-face for weight ${weight}, found ${matches.length}.`,
+        });
+        continue;
+      }
+
+      const face = matches[0]!;
+      const source = sourceByWeight.get(weight)!;
+
+      if (face.display !== 'optional') {
+        violations.push({
+          file: rel,
+          rule: 'invalid-font-display',
+          message: `weight ${weight} has font-display "${face.display}" instead of "optional".`,
+        });
+      }
+
+      const { info } = await inspectFont(face.href);
+      if (info === null) {
+        violations.push({
+          file: rel,
+          rule: 'missing-font-file',
+          message: `weight ${weight} references missing or unreadable font "${face.href}".`,
+        });
+      } else {
+        if (info.bytes < MIN_PAGE_SUBSET_BYTES || info.bytes > MAX_PAGE_SUBSET_BYTES) {
+          violations.push({
+            file: rel,
+            rule: 'subset-byte-budget',
+            message: `weight ${weight} subset "${face.href}" is ${info.bytes} bytes (budget ${MIN_PAGE_SUBSET_BYTES}..${MAX_PAGE_SUBSET_BYTES}).`,
+          });
+        }
+
+        const missing = pageCodes.filter((code) => source.codes.has(code) && !info.codes.has(code));
+        if (missing.length > 0) {
+          violations.push({
+            file: rel,
+            rule: 'missing-glyphs',
+            message: `weight ${weight} is missing ${missing.length} page glyph(s) (${formatCodeSample(missing)}).`,
+          });
+        }
+
+        const unused = [...info.codes].filter((code) => code >= 0x80 && !pageCodeSet.has(code));
+        if (unused.length > 0) {
+          violations.push({
+            file: rel,
+            rule: 'unused-glyphs',
+            message: `weight ${weight} includes ${unused.length} non-ASCII glyph(s) not used on this page (${formatCodeSample(unused)}).`,
+          });
+        }
+      }
+
+      try {
+        const rangeCodes = parseUnicodeRange(face.unicodeRange);
+        const ascii = [...rangeCodes].filter((code) => code < 0x80);
+        if (ascii.length > 0) {
+          violations.push({
+            file: rel,
+            rule: 'ascii-unicode-range',
+            message: `weight ${weight} unicode-range includes ${ascii.length} ASCII code point(s) (${formatCodeSample(ascii)}).`,
+          });
+        }
+
+        const uncovered = sharedExpected.filter((code) => !rangeCodes.has(code));
+        if (uncovered.length > 0) {
+          violations.push({
+            file: rel,
+            rule: 'incomplete-unicode-range',
+            message: `weight ${weight} unicode-range omits ${uncovered.length} page glyph(s) (${formatCodeSample(uncovered)}).`,
+          });
+        }
+
+        const extraRange = [...rangeCodes].filter((code) => code >= 0x80 && !pageCodeSet.has(code));
+        if (extraRange.length > 0) {
+          violations.push({
+            file: rel,
+            rule: 'unused-unicode-range',
+            message: `weight ${weight} unicode-range includes ${extraRange.length} unused code point(s) (${formatCodeSample(extraRange)}).`,
+          });
+        }
+      } catch (error) {
+        violations.push({
+          file: rel,
+          rule: 'invalid-unicode-range',
+          message: `weight ${weight} has invalid unicode-range: ${error instanceof Error ? error.message : String(error)}.`,
+        });
+      }
+    }
+  }
+
+  let fontEntries: string[];
+  try {
+    fontEntries = (await readdir(fontsDir)).toSorted();
+  } catch {
+    fontEntries = [];
+  }
+  for (const filename of fontEntries) {
+    if (!referencedFonts.has(filename)) {
+      violations.push({
+        file: `fonts/${filename}`,
+        rule: 'orphan-font-file',
+        message: `dist/fonts/${filename} is not referenced by any built HTML page.`,
+      });
+    }
+  }
+
+  return violations.toSorted((left, right) => left.file.localeCompare(right.file) || left.rule.localeCompare(right.rule));
+}
+
 export async function writeSubset(outDir: string): Promise<void> {
   const sourceFaces = await Promise.all(WEIGHTS.map((weight) => loadSourceFace(weight)));
-  const metrics = readVerticalMetrics(asBuffer(await convert(sourceFaces[0]!.bytes, 'sfnt')));
+  const metrics = readVerticalMetrics(await woff2ToSfnt(sourceFaces[0]!.bytes));
   assertFallback(await readFile(path.join(appDir, 'src', 'styles', 'fonts.css'), 'utf8'), metrics);
 
   await rm(outDir, { recursive: true, force: true });
@@ -413,7 +687,15 @@ export async function writeSubset(outDir: string): Promise<void> {
   const distDir = path.join(appDir, 'dist');
   if (path.resolve(outDir) !== path.join(distDir, 'fonts')) {
     const requested = await scannedCharacters();
-    const css = await writeFacesCss(sourceFaces, requested, outDir, 8000, writtenFiles, true);
+    const css = await writeFacesCss(
+      sourceFaces,
+      requested,
+      outDir,
+      MIN_SITE_SUBSET_BYTES,
+      MAX_SITE_SUBSET_BYTES,
+      writtenFiles,
+      true,
+    );
     await writeFile(path.join(outDir, STYLESHEET_NAME), css);
     return;
   }
@@ -423,22 +705,40 @@ export async function writeSubset(outDir: string): Promise<void> {
 
   for (const file of htmlPages) {
     const html = await readFile(file, 'utf8');
-    if (!html.includes('data-ja-font')) continue;
+    if (!HAS_JA_FONT_LINK.test(html)) continue;
 
     const requested = collectPageCharacters(html);
-    if (requested.length === 0) continue;
-
-    const css = await writeFacesCss(sourceFaces, requested, outDir, 1000, writtenFiles, false);
-    const next = inlineJaFontHtml(html, css);
-    if (next !== html) {
-      inlined += 1;
-      await writeFile(file, next);
+    if (requested.length === 0) {
+      throw new Error(`${file} contains data-ja-font but no non-ASCII characters were found`);
     }
+
+    const css = await writeFacesCss(
+      sourceFaces,
+      requested,
+      outDir,
+      MIN_PAGE_SUBSET_BYTES,
+      MAX_PAGE_SUBSET_BYTES,
+      writtenFiles,
+      false,
+    );
+    const next = inlineJaFontHtml(html, css);
+    if (next === html) {
+      throw new Error(`failed to inline Noto Sans JP @font-face into ${file}`);
+    }
+    inlined += 1;
+    await writeFile(file, next);
   }
 
   if (inlined === 0) {
     throw new Error('no built HTML files contained the data-ja-font link to inline');
   }
+
+  const violations = await auditBuiltJaFonts(distDir, sourceFaces);
+  if (violations.length > 0) {
+    const summary = violations.map((v) => `${v.file} [${v.rule}] ${v.message}`).join('\n');
+    throw new Error(`built JA font audit failed (${violations.length} violation(s)):\n${summary}`);
+  }
+
   process.stdout.write(`${JSON.stringify({ pages: inlined, files: writtenFiles.size })}\n`);
 }
 

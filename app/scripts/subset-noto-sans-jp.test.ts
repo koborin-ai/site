@@ -7,6 +7,7 @@ import {
   WEIGHTS,
   auditBuiltJaFonts,
   charactersToText,
+  codesInFont,
   collectCharacters,
   collectPageCharacters,
   decodeEntities,
@@ -17,6 +18,7 @@ import {
   parseUnicodeRange,
   unicodeRange,
   verticalOverrides,
+  woff2ToSfnt,
   type SourceFace,
 } from './subset-noto-sans-jp.ts';
 
@@ -164,6 +166,15 @@ describe('auditBuiltJaFonts', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  }, 60_000);
+
+  it('serializes concurrent woff2-to-sfnt conversions without corrupting the WASM heap', async () => {
+    const [sfnt400, sfnt500] = await Promise.all([
+      woff2ToSfnt(sourceFaces[0]!.bytes),
+      woff2ToSfnt(sourceFaces[1]!.bytes),
+    ]);
+    expect(codesInFont(sfnt400).size).toBeGreaterThan(1000);
+    expect(codesInFont(sfnt500).size).toBeGreaterThan(1000);
   }, 60_000);
 
   it('catches missing glyphs from both the subset woff2 and unicode-range', async () => {

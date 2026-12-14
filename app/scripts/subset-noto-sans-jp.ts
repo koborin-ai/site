@@ -244,6 +244,14 @@ function asBuffer(bytes: Uint8Array): Buffer {
   return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
 
+let sfntConversionQueue: Promise<unknown> = Promise.resolve();
+
+export function woff2ToSfnt(bytes: Uint8Array): Promise<Buffer> {
+  const task = sfntConversionQueue.then(async () => asBuffer(await convert(bytes, 'sfnt')));
+  sfntConversionQueue = task.catch(() => undefined);
+  return task;
+}
+
 function viewOf(bytes: Uint8Array): DataView {
   const copy = asBuffer(bytes);
   return new DataView(copy.buffer, copy.byteOffset, copy.byteLength);
@@ -387,7 +395,7 @@ function assertFallback(css: string, metrics: VerticalMetrics): void {
 export async function loadSourceFace(weight: FontWeight): Promise<SourceFace> {
   const inputPath = sourcePath(weight);
   const [bytes, info] = await Promise.all([readFile(inputPath), stat(inputPath)]);
-  const codes = codesInFont(asBuffer(await convert(bytes, 'sfnt')));
+  const codes = codesInFont(await woff2ToSfnt(bytes));
   return { weight, bytes, statKey: `${weight}\0${info.size}\0${info.mtimeMs}`, codes };
 }
 
@@ -422,7 +430,7 @@ async function subsetWeight(
     throw new Error(`weight ${face.weight} subset is ${bytes.byteLength} bytes (expected ${minBytes}..${maxBytes})`);
   }
 
-  const subsetCodes = codesInFont(asBuffer(await convert(bytes, 'sfnt')));
+  const subsetCodes = codesInFont(await woff2ToSfnt(bytes));
   const missing = requested.filter((code) => face.codes.has(code) && !subsetCodes.has(code));
   if (missing.length > 0) {
     throw new Error(`weight ${face.weight} dropped ${missing.length} glyphs that the source font has (${formatCodeSample(missing)})`);
@@ -501,7 +509,7 @@ export async function auditBuiltJaFonts(
     if (fontCache.has(filename)) return { filename, info: fontCache.get(filename) ?? null };
     try {
       const bytes = asBuffer(await readFile(fullPath));
-      const codes = codesInFont(asBuffer(await convert(bytes, 'sfnt')));
+      const codes = codesInFont(await woff2ToSfnt(bytes));
       const info = { bytes: bytes.byteLength, codes };
       fontCache.set(filename, info);
       return { filename, info };
@@ -669,7 +677,7 @@ export async function auditBuiltJaFonts(
 
 export async function writeSubset(outDir: string): Promise<void> {
   const sourceFaces = await Promise.all(WEIGHTS.map((weight) => loadSourceFace(weight)));
-  const metrics = readVerticalMetrics(asBuffer(await convert(sourceFaces[0]!.bytes, 'sfnt')));
+  const metrics = readVerticalMetrics(await woff2ToSfnt(sourceFaces[0]!.bytes));
   assertFallback(await readFile(path.join(appDir, 'src', 'styles', 'fonts.css'), 'utf8'), metrics);
 
   await rm(outDir, { recursive: true, force: true });

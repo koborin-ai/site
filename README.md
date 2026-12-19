@@ -17,7 +17,7 @@ The site is an Astro app. Cloudflare Worker `koborin-ai-web` serves the built fi
 
 GitHub Actions deploys the app with wrangler. The infra workflows run the terradart CLI on the TerraDart `site` stack. The stack looks up Cloudflare zone `koborin.ai` and attaches the Worker to that hostname. State lives in GCS bucket `koborin-ai-tfstate-n-koborinai`, at object `terraform/site/default.tfstate`. Plan and apply reach it through Workload Identity Federation, with no stored Google key.
 
-`infra/pubspec.yaml` sets `terradart.engine` to `tofu` and pins `terradart_cli` at `0.35.0`. That release uses `tofu` when it is on `PATH`. When `tofu` is not on `PATH`, it downloads OpenTofu 1.13.1. The workflows do not install Terraform or OpenTofu.
+`infra/pubspec.yaml` sets `terradart.engine` to `tofu` and pins `terradart_cli` at `0.38.1`. That release uses `tofu` when it is on `PATH`. When `tofu` is not on `PATH`, it downloads OpenTofu 1.13.1. The workflows do not install Terraform or OpenTofu.
 
 ```mermaid
 flowchart LR

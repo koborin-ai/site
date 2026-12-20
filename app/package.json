@@ -41,7 +41,7 @@
     "rehype-mermaid": "^3.0.0",
     "remark-directive": "^4.0.0",
     "remark-gfm": "^4.0.1",
-    "satori": "0.64.3",
+    "satori": "0.67.0",
     "sharp": "0.35.6",
     "unist-util-visit": "^5.2.0"
   },

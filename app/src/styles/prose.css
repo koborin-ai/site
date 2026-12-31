@@ -332,12 +332,22 @@
   border-radius: var(--prose-radius);
 }
 
+.sl-markdown-content picture.image-compact > img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 480px;
+}
+
 .sl-markdown-content figcaption {
+  max-width: var(--measure, none);
   margin-top: 8px;
+  margin-inline: auto;
   color: var(--prose-secondary);
   font-size: 13px;
   line-height: 1.6;
   text-align: center;
+  text-wrap: balance;
 }
 
 .sl-markdown-content .theme-figure img {

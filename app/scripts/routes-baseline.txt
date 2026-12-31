@@ -18,6 +18,7 @@
 /blog/mcp-deep-dive/
 /blog/putting-a-lid-on-thought/
 /blog/reflections-on-2025/
+/blog/reflections-on-2026/
 /blog/solo-maintainer-cursor-automations/
 /blog/stars-digest/
 /favicon.ico
@@ -39,6 +40,7 @@
 /ja/blog/mcp-deep-dive/
 /ja/blog/putting-a-lid-on-thought/
 /ja/blog/reflections-on-2025/
+/ja/blog/reflections-on-2026/
 /ja/blog/solo-maintainer-cursor-automations/
 /ja/blog/stars-digest/
 /ja/privacy-policy/

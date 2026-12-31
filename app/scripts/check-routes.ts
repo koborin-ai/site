@@ -57,10 +57,10 @@ if (import.meta.main) {
   );
 
   if (result.missing.length > 0) {
-    process.stderr.write(`missing or stale baseline urls:\n${result.missing.join('\n')}\n`);
+    process.stderr.write(`missing or stale baseline urls (update app/scripts/routes-baseline.txt):\n${result.missing.join('\n')}\n`);
   }
   if (result.unexpected.length > 0) {
-    process.stderr.write(`added urls:\n${result.unexpected.join('\n')}\n`);
+    process.stderr.write(`added urls (add to app/scripts/routes-baseline.txt):\n${result.unexpected.join('\n')}\n`);
   }
   if (result.duplicates.length > 0) {
     process.stderr.write(`duplicate baseline urls:\n${result.duplicates.join('\n')}\n`);

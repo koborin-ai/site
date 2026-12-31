@@ -26,6 +26,21 @@ void main() {
     expect(domain['zone_id'], r'${data.cloudflare_zone.koborin.id}');
   });
 
+  test('site stack leaves zone DNS records (MX and GitHub verification TXT) unmanaged', () {
+    final stack = SiteStack(
+      accountId: 'acc-test',
+      zoneName: 'koborin.ai',
+      workerName: 'koborin-ai-web',
+    );
+    final resources = stack.synth().tfJson['resource'] as Map;
+    expect(
+      resources.keys.toList(),
+      ['cloudflare_workers_custom_domain'],
+      reason:
+          'Zone MX records and GitHub verification TXT must stay unmanaged outside SiteStack.',
+    );
+  });
+
   test(
     'the entry point keeps state in the GCS site prefix and nothing else',
     () async {

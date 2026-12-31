@@ -4,6 +4,7 @@ description: Google Cloud Next '26、Terradart の開発、EngProd への関心�
 publishedAt: 2026-12-31
 ---
 
+import RichLinkCard from '../../../../components/RichLinkCard.astro';
 import SiteImage from '../../../../components/SiteImage.astro';
 import xaviTwoShot from '../../../../assets/life/reflections-on-2026/xavi-two-shot.jpg';
 import chrisXaviThreeShot from '../../../../assets/life/reflections-on-2026/chris-xavi-three-shot.jpg';
@@ -45,9 +46,27 @@ import runningWithGrokBot from '../../../../assets/life/reflections-on-2026/runn
 
 今年、個人開発で一番時間を使ったのが [Terradart](https://github.com/nozomi-koborinai/terradart) だ。Dart で書けるタイプセーフな IaC で、クラウドインフラも Dart で書けたら Flutter のエコシステムがもっと活きるのでは、と思って作り始めた。昔好きだったライブラリがメンテされなくなるのを何度も見てきたので、長く続けられることと、人間にも AI にも扱いやすいことを意識している。
 
+<RichLinkCard
+  href="https://github.com/nozomi-koborinai/terradart"
+  title="Terradart"
+  description="Dart で書けるタイプセーフな IaC。クラウドインフラを Dart コードで定義し、そのまま terraform / tofu apply できる OSS。"
+/>
+
 マイペースに続けていたら、少しずつ人に見てもらえるようになった。Genkit の Discord で知り合った、Google で Flutter, Go, Firebase の PdM をしている [Abdallah](https://x.com/AbdallahSh07) さんには助けられた。「もっと多くの人に使ってもらうべきだ」と背中を押してくれたり、Flutter と相性の良さそうなプロバイダを教えてくれたり、[Flutter 公式アカウントで取り上げてもらえるよう動いてくれた](https://x.com/FlutterDev/status/2095926190355759224)。
 
+<RichLinkCard
+  href="https://x.com/FlutterDev/status/2095926190355759224"
+  title="Flutter 公式アカウントでの Terradart 紹介投稿 — Flutter (@FlutterDev)"
+  description="Google の Flutter 公式 X アカウントで Terradart を取り上げてもらったときの投稿。"
+/>
+
 7 月の [第 10 回 FlutterGakkai](https://x.com/FlutterGakkai/status/2078091935252914558) では Terradart の発表で MVP をもらえて、11 月には [Flutter 3.50 の公式ブログでも紹介された](https://x.com/terradart_dev/status/2121227906429186173)。12 月には Awesome OpenTofu や Awesome Terraform にも載った。年末には 6 つのプロバイダに対応した [初のベータ版（v0.40.0）](https://x.com/terradart_dev/status/2136819244155461701) を出して、公式 Discord も立ち上げ始めた。
+
+<RichLinkCard
+  href="https://x.com/terradart_dev/status/2136819244155461701"
+  title="Terradart v0.40.0（初のベータ版）リリース — Terradart (@terradart_dev)"
+  description="6 つのプロバイダに対応した Terradart 初のベータ版（v0.40.0）のリリース投稿。"
+/>
 
 ## 3. EngProd への興味と、仕事・チームのこと
 

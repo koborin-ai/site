@@ -12,16 +12,16 @@ final class SiteStack extends Stack {
     final zone = add(
       DataCloudflareZone(
         'koborin',
-        filter: DataZoneFilter(name: TfArg.literal(zoneName)),
+        lookup: .filter(DataZoneFilter(name: .literal(zoneName))),
       ),
     );
 
     add(
       CloudflareWorkersCustomDomain(
         'apex',
-        accountId: RefTo.literal(accountId),
-        hostname: TfArg.literal(zoneName),
-        service: TfArg.literal(workerName),
+        accountId: .literal(accountId),
+        hostname: .literal(zoneName),
+        service: .literal(workerName),
         zoneId: zone.ref,
       ),
     );

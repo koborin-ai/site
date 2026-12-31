@@ -11,7 +11,7 @@
 
 Software engineer. Building tools, thinking about life.
 
-Astro site served by Cloudflare Worker `koborin-ai-web` at `koborin.ai`. Infrastructure uses TerraDart (`terradart_cli` at `0.38.1` in `infra/pubspec.yaml`).
+Astro site served by Cloudflare Worker `koborin-ai-web` at `koborin.ai`. Infrastructure uses TerraDart (`terradart_cli` at `0.40.0` in `infra/pubspec.yaml`).
 
 ## Set up locally
 

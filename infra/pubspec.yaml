@@ -3,15 +3,15 @@ description: TerraDart infrastructure for koborin.ai (Dart → Terraform).
 publish_to: none
 
 environment:
-  sdk: ^3.10.0
+  sdk: ^3.13.0
 
 dependencies:
-  terradart_cloudflare: ^0.38.1
-  terradart_core: ^0.38.1
+  terradart_cloudflare: ^0.40.0
+  terradart_core: ^0.40.0
 
 dev_dependencies:
   lints: ^6.0.0
-  terradart_cli: 0.38.1
+  terradart_cli: 0.40.0
   test: ^1.31.2
 
 terradart:

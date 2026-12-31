@@ -1,0 +1,365 @@
+---
+import type { ImageMetadata } from 'astro';
+import SiteImage from './SiteImage.astro';
+
+export interface QuotedPost {
+  authorName: string;
+  authorHandle: string;
+  avatar: ImageMetadata;
+  text: string;
+}
+
+interface Props {
+  href: string;
+  authorName: string;
+  authorHandle: string;
+  avatar: ImageMetadata;
+  date: string;
+  text: string;
+  quoted?: QuotedPost;
+  media?: ImageMetadata;
+  mediaAlt?: string;
+}
+
+const {
+  href,
+  authorName,
+  authorHandle,
+  avatar,
+  date,
+  text,
+  quoted,
+  media,
+  mediaAlt,
+} = Astro.props;
+
+const displayHref = href?.trim();
+const displayName = authorName?.trim();
+const displayHandle = authorHandle?.trim().replace(/^@+/, '');
+const displayDate = date?.trim();
+const displayText = text?.trim();
+const displayMediaAlt = mediaAlt?.trim() ?? '';
+
+if (!displayHref || !displayName || !displayHandle || !displayDate || !displayText) {
+  throw new Error(`XPostCard for "${href}" requires non-empty href, authorName, authorHandle, date, and text props.`);
+}
+if (media && !displayMediaAlt) {
+  throw new Error(`XPostCard for "${href}" requires a non-empty mediaAlt prop when media is provided.`);
+}
+
+const normalizedQuoted = quoted
+  ? {
+      authorName: quoted.authorName?.trim(),
+      authorHandle: quoted.authorHandle?.trim().replace(/^@+/, ''),
+      avatar: quoted.avatar,
+      text: quoted.text?.trim(),
+    }
+  : undefined;
+
+if (
+  normalizedQuoted &&
+  (!normalizedQuoted.authorName || !normalizedQuoted.authorHandle || !normalizedQuoted.text)
+) {
+  throw new Error(`XPostCard for "${href}" requires non-empty quoted authorName, authorHandle, and text.`);
+}
+
+const isJapanese = Astro.url.pathname === '/ja' || Astro.url.pathname.startsWith('/ja/');
+const openLabel = isJapanese ? `${displayName} の投稿を X で見る` : `View ${displayName}'s post on X`;
+const footerLinkLabel = isJapanese ? 'X で見る' : 'View on X';
+---
+
+<article class="x-post-card">
+  <header class="x-post-header">
+    <div class="x-post-identity">
+      <span class="x-post-avatar">
+        <SiteImage src={avatar} alt={displayName} variant="thumbnail" class="no-zoom" />
+      </span>
+      <div class="x-post-author">
+        <span class="x-post-name">{displayName}</span>
+        <span class="x-post-handle">@{displayHandle}</span>
+      </div>
+    </div>
+    <a
+      href={displayHref}
+      class="x-post-brand"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={openLabel}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    </a>
+  </header>
+
+  <p class="x-post-text">{displayText}</p>
+
+  {normalizedQuoted && (
+    <div class="x-post-quote">
+      <div class="x-post-quote-header">
+        <span class="x-post-quote-avatar">
+          <SiteImage
+            src={normalizedQuoted.avatar}
+            alt={normalizedQuoted.authorName}
+            variant="thumbnail"
+            class="no-zoom"
+          />
+        </span>
+        <span class="x-post-quote-name">{normalizedQuoted.authorName}</span>
+        <span class="x-post-quote-handle">@{normalizedQuoted.authorHandle}</span>
+      </div>
+      <p class="x-post-quote-text">{normalizedQuoted.text}</p>
+    </div>
+  )}
+
+  {media && (
+    <div class="x-post-media">
+      <SiteImage src={media} alt={displayMediaAlt} variant="inline" class="no-zoom" />
+    </div>
+  )}
+
+  <footer class="x-post-footer">
+    <time class="x-post-date">{displayDate}</time>
+    <a
+      href={displayHref}
+      class="x-post-link"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {footerLinkLabel}
+      <span class="x-post-arrow" aria-hidden="true">↗</span>
+    </a>
+  </footer>
+</article>
+
+<style>
+  .x-post-card {
+    padding: 16px 18px;
+    border: 1px solid var(--site-faint);
+    border-radius: calc(var(--prose-radius) + 4px);
+    background: color-mix(in srgb, var(--site-fg) 2%, transparent);
+    transition: border-color 0.15s ease;
+  }
+
+  .x-post-card:hover {
+    border-color: var(--site-muted);
+  }
+
+  .x-post-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .x-post-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .x-post-avatar {
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--site-faint);
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .x-post-avatar :global(picture),
+  .x-post-quote-avatar :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .x-post-avatar :global(picture > img),
+  .x-post-quote-avatar :global(picture > img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .x-post-author {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .x-post-name {
+    color: var(--site-fg);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .x-post-handle {
+    color: var(--prose-secondary);
+    font-family: var(--prose-mono);
+    font-size: 12.5px;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .x-post-brand {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 4px;
+    color: var(--site-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .x-post-brand:hover,
+  .x-post-brand:focus-visible {
+    color: var(--site-fg);
+  }
+
+  .x-post-text {
+    margin: 12px 0 0;
+    color: var(--site-fg);
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .x-post-quote {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--site-faint);
+    border-radius: var(--prose-radius);
+    background: var(--site-bg);
+  }
+
+  .x-post-quote-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .x-post-quote-avatar {
+    display: block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--site-faint);
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .x-post-quote-name {
+    color: var(--site-fg);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .x-post-quote-handle {
+    color: var(--prose-secondary);
+    font-family: var(--prose-mono);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .x-post-quote-text {
+    margin: 8px 0 0;
+    color: var(--site-text);
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .x-post-media {
+    margin-top: 12px;
+    border: 1px solid var(--site-faint);
+    border-radius: var(--prose-radius);
+    overflow: hidden;
+  }
+
+  .x-post-media :global(picture) {
+    display: block;
+    margin: 0;
+  }
+
+  .x-post-media :global(picture > img) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .x-post-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--site-faint);
+  }
+
+  .x-post-date {
+    color: var(--prose-secondary);
+    font-family: var(--prose-mono);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .x-post-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--prose-secondary);
+    font-family: var(--prose-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .x-post-link:hover,
+  .x-post-link:focus-visible {
+    color: var(--site-fg);
+  }
+
+  .x-post-arrow {
+    font-size: 11px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .x-post-card,
+    .x-post-brand,
+    .x-post-link {
+      transition: none;
+    }
+  }
+</style>

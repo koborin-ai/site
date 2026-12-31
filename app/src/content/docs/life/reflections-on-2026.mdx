@@ -4,10 +4,14 @@ description: Google Cloud Next '26, building Terradart, Engineering Productivity
 publishedAt: 2026-12-31
 ---
 
-import RichLinkCard from '../../../components/RichLinkCard.astro';
 import SiteImage from '../../../components/SiteImage.astro';
+import XPostCard from '../../../components/XPostCard.astro';
 import xaviTwoShot from '../../../assets/life/reflections-on-2026/xavi-two-shot.jpg';
 import chrisXaviThreeShot from '../../../assets/life/reflections-on-2026/chris-xavi-three-shot.jpg';
+import avatarFlutterDev from '../../../assets/life/reflections-on-2026/avatar-flutterdev.jpg';
+import avatarFenderKn from '../../../assets/life/reflections-on-2026/avatar-fender-kn.jpg';
+import avatarTerradartDev from '../../../assets/life/reflections-on-2026/avatar-terradart-dev.jpg';
+import terradartBetaGraphic from '../../../assets/life/reflections-on-2026/terradart-v040-beta.png';
 import runningWithGrokBot from '../../../assets/life/reflections-on-2026/running-with-grok-bot.jpg';
 
 The year is almost over, so like last year, I'm writing down a quick look back.
@@ -15,7 +19,7 @@ The year is almost over, so like last year, I'm writing down a quick look back.
 ## 1. Google Cloud Next '26
 
 In April, I went to Las Vegas for Google Cloud Next '26.
-I had made plans to meet [Xavi Portilla](https://x.com/Xavidop)—who I co-authored a book with online last year—and we finally got to meet in person. At the venue, I also met people from Google's Firebase, Dart, and Genkit teams and took photos together. It felt genuinely great to finally meet people I had only ever seen through a screen.
+I had made plans to meet [Xavi Portilla](https://x.com/Xavidop), who I co-authored a book with online last year, and we finally got to meet in person. At the venue, I also met people from Google's Firebase, Dart, and Genkit teams and took photos together. It felt genuinely great to finally meet people I had only ever seen through a screen.
 
 <figure>
   <SiteImage
@@ -44,41 +48,63 @@ Going with coworkers from my company was great too. A few of them have since mov
 
 ## 2. Terradart
 
-The side project I put the most time into this year is [Terradart](https://github.com/nozomi-koborinai/terradart)—a type-safe IaC tool for Dart. I started building it thinking the Flutter ecosystem could go even further if you could write cloud infrastructure in Dart too. I've seen too many libraries I loved go unmaintained, so I try to design it for the long haul and keep it easy to work with for both humans and AI.
+The side project I put the most time into this year is [Terradart](https://github.com/nozomi-koborinai/terradart), a type-safe IaC tool for Dart. I started building it thinking the Flutter ecosystem could go even further if you could write cloud infrastructure in Dart too. I've seen too many libraries I loved go unmaintained, so I try to design it for the long haul and keep it easy to work with for both humans and AI.
 
-<RichLinkCard
-  href="https://github.com/nozomi-koborinai/terradart"
-  title="Terradart"
-  description="Type-safe IaC for Dart. Write cloud infrastructure as Dart code, ready for terraform or tofu apply."
-/>
+As I kept chipping away at my own pace, people slowly started to notice. [Abdallah](https://x.com/AbdallahSh07), a Flutter, Go, and Firebase PM at Google whom I met on the Genkit Discord, helped me out a ton. He pushed me to put it in front of more people, suggested providers that would pair well with Flutter, and helped get it featured by the official Flutter account.
 
-As I kept chipping away at my own pace, people slowly started to notice. [Abdallah](https://x.com/AbdallahSh07)—a Flutter, Go, and Firebase PM at Google whom I met on the Genkit Discord—helped me out a ton. He pushed me to put it in front of more people, suggested providers that would pair well with Flutter, and [helped get it featured by the official Flutter account](https://x.com/FlutterDev/status/2095926190355759224).
-
-<RichLinkCard
+<XPostCard
   href="https://x.com/FlutterDev/status/2095926190355759224"
-  title="Terradart featured by Flutter — Flutter (@FlutterDev)"
-  description="X post from the official Flutter account featuring Terradart."
+  authorName="Flutter"
+  authorHandle="FlutterDev"
+  avatar={avatarFlutterDev}
+  date="Sep 4, 2026"
+  text="Full-stack Dart is becoming a reality! 😍"
+  quoted={{
+    authorName: 'Nozomi Koborinai',
+    authorHandle: 'fender_kn',
+    avatar: avatarFenderKn,
+    text: `TerraDart is now alpha: type-safe IaC for Dart.
+
+The GA Terraform Google provider catalog is covered: 1,332 resources + 461 data sources.
+
+google-beta is coming soon. Cloudflare is on my research list.
+
+Thanks @AbdallahSh07 for the thoughtful issues and ideas!`,
+  }}
 />
 
-In July, my Terradart talk won MVP at [FlutterGakkai #10](https://x.com/FlutterGakkai/status/2078091935252914558), a Japanese Flutter community event, and in November it was [featured on the official Flutter 3.50 blog](https://x.com/terradart_dev/status/2121227906429186173). In December, it landed on Awesome OpenTofu and Awesome Terraform. Right before the year ended, I shipped the [first beta (v0.40.0)](https://x.com/terradart_dev/status/2136819244155461701) with support for six providers and started spinning up an official Discord.
+In July, my Terradart talk won MVP at [FlutterGakkai #10](https://x.com/FlutterGakkai/status/2078091935252914558), a Japanese Flutter community event, and in November it was [featured on the official Flutter 3.50 blog](https://x.com/terradart_dev/status/2121227906429186173). In December, it landed on Awesome OpenTofu and Awesome Terraform. Right before the year ended, I shipped the first beta (v0.40.0) with support for six providers and started spinning up an official Discord.
 
-<RichLinkCard
+<XPostCard
   href="https://x.com/terradart_dev/status/2136819244155461701"
-  title="Terradart v0.40.0 (first beta) release — Terradart (@terradart_dev)"
-  description="Announcement post for Terradart's first beta release (v0.40.0) with support for six providers."
+  authorName="Terradart"
+  authorHandle="terradart_dev"
+  avatar={avatarTerradartDev}
+  date="Dec 26, 2026"
+  text={`Terradart 0.40.0 is out, our first beta! 🚀
+
+- Fully typed @dart_lang API across 6 providers
+- @supabase support alongside @googlecloud, @awscloud, @Azure, @Cloudflare & @appwrite
+- Official Discord open for beta feedback
+
+Join us below 👇
+
+@FlutterDev #Terraform #OpenTofu`}
+  media={terradartBetaGraphic}
+  mediaAlt="Terradart 0.40.0 beta release announcement graphic"
 />
 
 ## 3. EngProd, Work, and Team
 
-One thing that became clear again this year is that I want to work on building foundations for engineers—what people nowadays call an Engineering Productivity Engineer (EngProd). On the side, I built [contextlint](https://github.com/nozomi-koborinai/contextlint) and [jev-spec](https://github.com/nozomi-koborinai/jev-spec), and hacked on a few small OSS tools my team at work might actually use.
+One thing that became clear again this year is that I want to work on building foundations for engineers, what people nowadays call an Engineering Productivity Engineer (EngProd). On the side, I built [contextlint](https://github.com/nozomi-koborinai/contextlint) and [jev-spec](https://github.com/nozomi-koborinai/jev-spec), and hacked on a few small OSS tools my team at work might actually use.
 
-At my day job, just like last year, I've been a team leader for a group spread across different projects—running 1-on-1s, mentoring, and fielding technical questions—while also wearing hats as a presales engineer, PM, and tech lead. We had quite a bit of turnover on the team this year, and there were moments when that felt lonely.
+At my day job, just like last year, I've been a team leader for a group spread across different projects (running 1-on-1s, mentoring, and fielding technical questions), while also wearing hats as a presales engineer, PM, and tech lead. We had quite a bit of turnover on the team this year, and there were moments when that felt lonely.
 
-Looking across the whole year, though, I feel like I have a bit more breathing room than I used to. The way we work seems to shift almost every month, and I've settled into simply picking good tools for the moment and getting results. On the flip side, I did tell my manager at one point that I hadn't been feeling much fire lately. Maybe my day-to-day work had slipped into a comfort zone—there were stretches where things felt short on both stimulation and a real sense of impact.
+Looking across the whole year, though, I feel like I have a bit more breathing room than I used to. The way we work seems to shift almost every month, and I've settled into simply picking good tools for the moment and getting results. On the flip side, I did tell my manager at one point that I hadn't been feeling much fire lately. Maybe my day-to-day work had slipped into a comfort zone. There were stretches where things felt short on both stimulation and a real sense of impact.
 
 ## 4. The Bigger Picture, and What I Got from Reading
 
-Zooming out from the micro side of engineering to the bigger picture, textbook engineering fundamentals still feel non-negotiable. If that base is solid, AI can help fill in the rest as you go. On top of that, what matters most is shrinking your "unknown unknowns"—the things you don't even realize you don't know—so I try to keep adding indexes in my head.
+Zooming out from the micro side of engineering to the bigger picture, textbook engineering fundamentals still feel non-negotiable. If that base is solid, AI can help fill in the rest as you go. On top of that, what matters most is shrinking your "unknown unknowns" (the things you don't even realize you don't know), so I try to keep adding indexes in my head.
 
 Between that lack of spark at work and a vague anxiety about the future, I started reading books on philosophy, the humanities, and science this year.
 
@@ -86,7 +112,7 @@ Two books that really stuck with me were *The Ethics of Leisure and Boredom* by 
 
 Not letting AI turn into mindless "consumption" without understanding how things work underneath, and learning to "put a lid on" a thought and walk away from it for a bit (I wrote more about this in [Putting a Lid on Thought](/blog/putting-a-lid-on-thought/)), have been a good brake against my own impatience and the speed of AI.
 
-Toward the end of the year, *The Antidote: Happiness for People Who Can't Stand Positive Thinking* by Oliver Burkeman and *It's All Instinct's Fault* by Shoko Takahashi hit close to where my head is right now. Whenever I couldn't pull something off, my instinct was always to blame myself. Humans are heavily driven by their brain's reward system and their surroundings, so it's apparently far more constructive to treat it as a brain-mechanics problem and shape your environment rather than relying on willpower. Just like blameless postmortems in engineering—fixing the system instead of blaming the person—that framing made a lot more sense to me.
+Toward the end of the year, *The Antidote: Happiness for People Who Can't Stand Positive Thinking* by Oliver Burkeman and *It's All Instinct's Fault* by Shoko Takahashi hit close to where my head is right now. Whenever I couldn't pull something off, my instinct was always to blame myself. Humans are heavily driven by their brain's reward system and their surroundings, so it's apparently far more constructive to treat it as a brain-mechanics problem and shape your environment rather than relying on willpower. Just like blameless postmortems in engineering (fixing the system instead of blaming the person), that framing made a lot more sense to me.
 
 ## 5. Life Outside of Code
 
@@ -103,12 +129,12 @@ In August, I started lifting weights and running. With a desk job, building an e
   <figcaption>Holiday run back home (With Grok Bot)</figcaption>
 </figure>
 
-In October, I traveled to southern France and Barcelona with my family. In the fall, playing acoustic guitar with friends in the park and making beats in Ableton Live were a blast too. The engineering community I belong to—Flutter University—rebranded to App University, and giving a talk there and playing Mölkky in November reminded me how much connections outside of tech keep me grounded.
+In October, I traveled to southern France and Barcelona with my family. In the fall, playing acoustic guitar with friends in the park and making beats in Ableton Live were a blast too. The engineering community I belong to, Flutter University, rebranded to App University, and giving a talk there and playing Mölkky in November reminded me how much connections outside of tech keep me grounded.
 
 ## Closing
 
 Xavi, who I finally met in Las Vegas; Abdallah, who helped put Terradart on people's radar; my coworkers; friends from App University and everyday life; and my family. People came and went, and a lot happened, but once again I was carried by so many people this year.
 
-One of the books I read this year talks about how the feeling of "I don't know why, I just love this and have to do it" is etched into the body—something AI can't replace. It reminded me of something another speaker once said at an event where I gave a talk: "keep holding onto your madness as a developer."
+One of the books I read this year talks about how the feeling of "I don't know why, I just love this and have to do it" is etched into the body—something AI can't replace. It reminded me of something another speaker once said at an event where I gave a talk: "keep holding onto your obsession as a developer."
 
-Tools and environments keep shifting at wild speed, yet I want to hold onto that madness—while still remembering to put a lid on my thoughts now and then instead of rushing for results. In 2027, I want to take better care of the relationships right in front of me. Software engineering is only going to get more interesting next year, and I want to be part of making it that way.
+Tools and environments keep shifting at wild speed, yet I want to hold onto that obsession, while still remembering to put a lid on my thoughts now and then instead of rushing for results. In 2027, I want to take better care of the relationships right in front of me. Software engineering is only going to get more interesting next year, and I want to be part of making it that way.

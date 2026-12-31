@@ -24,7 +24,7 @@ TODO
 
 ## Verification
 
-<!-- List each command you ran and its result. For each command in the AGENTS.md Pull Request Checklist that you skipped, write Skipped, the command, and why. -->
+<!-- List each command you ran (`mise run check`, `npm run build --prefix app`) and its result. If you skipped a check, write Skipped, the command, and why. -->
 
 TODO
 

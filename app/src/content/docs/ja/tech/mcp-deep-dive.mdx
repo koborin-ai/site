@@ -432,7 +432,7 @@ Future<Map<String, dynamic>> _callTool(Map<String, dynamic> params) async {
 }
 ```
 
-`_callTool` の `catch` ブロックで `isError: true` を返している点に注目してください。ツール実行エラーを JSON-RPC のプロトコルエラーではなく `isError: true` で返す理由は、[後述のセクション](#ツール実行エラーの返し方)で詳しく説明します。
+`_callTool` の `catch` ブロックで `isError: true` を返している点に注目してください。ツール実行エラーを JSON-RPC のプロトコルエラーではなく `isError: true` で返す理由は、[後述のセクション](#ツール実行エラーの返し方) で詳しく説明します。
 
 ### Prompts（プロンプト）
 

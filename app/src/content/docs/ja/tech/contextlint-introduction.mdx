@@ -701,7 +701,7 @@ description: "Validate and maintain project documentation"
 !`npx contextlint slice $ARGUMENTS`
 ```
 
-注目したいのは `Document Dependencies` セクションの `` !`npx contextlint impact $ARGUMENTS` `` という記法です。これは Claude Code の[**動的コンテキスト注入**（Dynamic Context Injection）](https://code.claude.com/docs/en/skills#inject-dynamic-context)を利用しています。スキルが読み込まれるときにコマンドが自動実行され、その結果がプロンプトに埋め込まれます。
+注目したいのは `Document Dependencies` セクションの `` !`npx contextlint impact $ARGUMENTS` `` という記法です。これは Claude Code の [**動的コンテキスト注入**（Dynamic Context Injection）](https://code.claude.com/docs/en/skills#inject-dynamic-context) を利用しています。スキルが読み込まれるときにコマンドが自動実行され、その結果がプロンプトに埋め込まれます。
 
 つまり Claude Code がドキュメント関連の作業を始めるとき、以下が自動的に行われます。
 

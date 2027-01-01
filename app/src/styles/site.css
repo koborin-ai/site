@@ -87,6 +87,7 @@ body {
 }
 
 .mark,
+.nav-about,
 .lang-switch,
 .section-label,
 .year h2,
@@ -111,6 +112,7 @@ body {
 }
 
 .mark:hover,
+.nav-about:hover,
 .lang-switch:hover,
 .icon-link:hover,
 .back:hover,
@@ -142,11 +144,13 @@ starlight-theme-select {
 }
 
 .nav-about {
-  color: var(--site-accent);
-  font-family: "Geist Mono", "Geist Mono Fallback", "Noto Sans JP", "Noto Sans JP Fallback", ui-monospace, monospace;
+  color: var(--site-muted);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0;
+}
+
+.nav-about[aria-current="page"] {
+  color: var(--site-accent);
 }
 
 .lang-switch,

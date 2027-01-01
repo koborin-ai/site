@@ -27,14 +27,16 @@ function markAnchor(html: string): string {
   return anchor;
 }
 
-async function headerHtml(locale: 'en' | 'ja'): Promise<string> {
+async function headerHtml(locale: 'en' | 'ja', pathname?: string): Promise<string> {
   const container = await AstroContainer.create();
+  const url = `https://koborin.ai${pathname ?? (locale === 'ja' ? '/ja/' : '/')}`;
   const html = await container.renderToString(SiteHeader, {
     props: {
       locale,
       enHref: '/',
       jaHref: '/ja/',
     },
+    request: new Request(url),
   });
   return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 }
@@ -156,6 +158,59 @@ describe('SiteHeader', () => {
     expect(anchor).toMatch(/<svg\b[^>]*\baria-hidden="true"/);
     expect(accessibleName(anchor)).toBe('koborin.ai');
   });
+
+  it.each([
+    { locale: 'en' as const, path: '/', current: false },
+    { locale: 'en' as const, path: '/about/', current: true },
+    { locale: 'ja' as const, path: '/ja/', current: false },
+    { locale: 'ja' as const, path: '/ja/about/', current: true },
+  ])('marks About as current only on its own page ($locale $path)', async ({ locale, path: pathname, current }) => {
+    const html = await headerHtml(locale, pathname);
+    const about = html.match(/<a\b[^>]*class="nav-about"[^>]*>[\s\S]*?<\/a>/)?.[0];
+    expect(about).toBeDefined();
+    if (current) {
+      expect(about).toContain('aria-current="page"');
+    } else {
+      expect(about).not.toContain('aria-current');
+    }
+  });
+
+  it('matches muted header tool colors by default and accents About on hover or current page', async () => {
+    const [defaultHtml, aboutHtml] = await Promise.all([headerHtml('en', '/'), headerHtml('en', '/about/')]);
+    const [defaultFile, aboutFile] = await Promise.all([pageFile(defaultHtml), pageFile(aboutHtml)]);
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    try {
+      for (const theme of ['dark', 'light'] as const) {
+        await page.goto(pathToFileURL(defaultFile).href);
+        await page.evaluate((next) => {
+          document.documentElement.dataset.theme = next;
+        }, theme);
+        const colors = await page.evaluate(() => {
+          const about = document.querySelector('.nav-about')!;
+          const lang = document.querySelector('.lang-switch')!;
+          return {
+            about: getComputedStyle(about).color,
+            lang: getComputedStyle(lang).color,
+          };
+        });
+        expect(colors.about).toBe(colors.lang);
+
+        await page.locator('.nav-about').hover();
+        const hoverColor = await page.evaluate(() => getComputedStyle(document.querySelector('.nav-about')!).color);
+        expect(hoverColor).not.toBe(colors.lang);
+
+        await page.goto(pathToFileURL(aboutFile).href);
+        await page.evaluate((next) => {
+          document.documentElement.dataset.theme = next;
+        }, theme);
+        const activeColor = await page.evaluate(() => getComputedStyle(document.querySelector('.nav-about')!).color);
+        expect(activeColor).toBe(hoverColor);
+      }
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
 
   it('keeps the row inside the viewport', async () => {
     const file = await pageFile(await headerHtml('en'));

@@ -18,7 +18,7 @@
   margin-inline: auto;
 }
 
-.sl-markdown-content > :is(figure, picture) {
+.sl-markdown-content > :is(figure, picture, .image-pair) {
   max-width: none;
 }
 
@@ -26,7 +26,7 @@
   margin-top: 1em;
 }
 
-.sl-markdown-content > :is(figure, picture) {
+.sl-markdown-content > :is(figure, picture, .image-pair) {
   margin-block: 28px;
 }
 
@@ -350,6 +350,46 @@
   text-wrap: balance;
 }
 
+/* Side-by-side figures share a height when each supplies its aspect ratio via --image-ratio. */
+.sl-markdown-content .image-pair {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sl-markdown-content .image-pair > figure {
+  flex: var(--image-ratio, 1) 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.sl-markdown-content .image-pair picture {
+  max-width: none;
+}
+
+.sl-markdown-content .image-pair picture > img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+@media (max-width: 600px) {
+  .sl-markdown-content .image-pair {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sl-markdown-content .image-pair > figure {
+    flex: none;
+    width: 100%;
+  }
+
+  .sl-markdown-content .image-pair picture.image-compact > img {
+    width: auto;
+    max-height: 480px;
+  }
+}
+
 .sl-markdown-content .theme-figure img {
   width: 100%;
 }
@@ -409,7 +449,7 @@
     white-space: pre-wrap;
   }
 
-  .sl-markdown-content :is(pre, figure, .starlight-aside) {
+  .sl-markdown-content :is(pre, figure, .image-pair, .starlight-aside) {
     break-inside: avoid;
   }
 }

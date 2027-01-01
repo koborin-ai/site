@@ -1,4 +1,9 @@
 import { globSync, readFileSync } from 'node:fs';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
 import { unified } from 'unified';
 import { VFile } from 'vfile';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -25,6 +30,8 @@ const FIXTURE = [
   '<figure class="theme-figure"><picture><img class="theme-light" alt=""></picture>'
     + '<picture><img class="theme-dark" alt=""></picture><figcaption>caption</figcaption></figure>',
   '<picture class="image-compact"><img alt=""></picture>',
+  '<div class="image-pair"><figure style="--image-ratio: 0.75"><picture class="image-compact"><img alt=""></picture><figcaption>a</figcaption></figure>'
+    + '<figure style="--image-ratio: 1.3333"><picture><img alt=""></picture><figcaption>b</figcaption></figure></div>',
   '<details>\n<summary>more</summary>\n\nhidden\n\n</details>',
 ].join('\n\n');
 
@@ -171,4 +178,74 @@ describe('article body contract', () => {
   it('fails the build on a diagram type with no paint', async () => {
     await expect(render(fence('mermaid', 'classDiagram\n  class Stack'))).rejects.toThrow(/classDiagram/);
   });
+
+  it('lays out image-pair figures side by side at matched height on desktop/tablet and stacks on mobile', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'prose-pair-'));
+    const file = path.join(dir, 'pair.html');
+    const cssLinks = [
+      './vendor/layers.css',
+      './vendor/props.css',
+      './vendor/reset.css',
+      './site.css',
+      './prose.css',
+    ].map((rel) => `<link rel="stylesheet" href="${pathToFileURL(fileURLToPath(new URL(rel, import.meta.url))).href}">`);
+    const portraitSvg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600"></svg>');
+    const landscapeSvg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200"></svg>');
+    await writeFile(
+      file,
+      `<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${cssLinks.join('\n')}
+</head>
+<body>
+<main class="column">
+  <div class="article-dates"></div>
+  <div class="sl-markdown-content">
+    <div class="image-pair">
+      <figure style="--image-ratio: 0.75">
+        <picture class="image-compact"><img src="${portraitSvg}" width="1200" height="1600" alt="portrait"></picture>
+        <figcaption>Portrait caption</figcaption>
+      </figure>
+      <figure style="--image-ratio: 1.3333333333333333">
+        <picture><img src="${landscapeSvg}" width="1600" height="1200" alt="landscape"></picture>
+        <figcaption>Landscape caption</figcaption>
+      </figure>
+    </div>
+  </div>
+</main>
+</body>
+</html>`,
+    );
+
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    try {
+      await page.goto(pathToFileURL(file).href);
+      for (const width of [1280, 768]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(() => {
+          const pair = document.querySelector('.image-pair')!.getBoundingClientRect();
+          const [first, second] = [...document.querySelectorAll('.image-pair img')].map((el) => el.getBoundingClientRect());
+          return { pair, first, second, scrollWidth: document.documentElement.scrollWidth };
+        });
+        expect(metrics.second.left).toBeGreaterThan(metrics.first.right);
+        expect(Math.abs(metrics.first.top - metrics.second.top)).toBeLessThanOrEqual(1);
+        expect(Math.abs(metrics.first.height - metrics.second.height)).toBeLessThanOrEqual(1);
+        expect(metrics.scrollWidth).toBeLessThanOrEqual(width);
+      }
+
+      await page.setViewportSize({ width: 390, height: 900 });
+      const mobile = await page.evaluate(() => {
+        const [first, second] = [...document.querySelectorAll('.image-pair figure')].map((el) => el.getBoundingClientRect());
+        return { first, second, scrollWidth: document.documentElement.scrollWidth };
+      });
+      expect(mobile.second.top).toBeGreaterThan(mobile.first.bottom);
+      expect(mobile.scrollWidth).toBeLessThanOrEqual(390);
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
 });

@@ -18,7 +18,7 @@ const FIXTURE = [
   '### Sub', '#### Minor', '##### Fifth', '###### Sixth',
   ':::note\nNote\n:::', ':::tip\nTip\n:::', ':::caution[Title]\nCaution\n:::', ':::danger\nDanger\n:::',
   fence('ts', 'const answer = 42; // comment'),
-  '| a | b |\n| --- | ---: |\n| 1 | 2 |',
+  '<div class="year-table">\n\n| a | b |\n| --- | ---: |\n| 1 | 2 |\n\n</div>',
   '> **Note:** quote', '1. one\n   - nested\n2. two', '---',
   fence('mermaid', '---\ntitle: "Project"\n---\nflowchart LR\n  subgraph CI[GitHub]\n    A[Start]\n  end\n  A -->|label| B[(Store)]'),
   fence('mermaid', [

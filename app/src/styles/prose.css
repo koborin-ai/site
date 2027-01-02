@@ -315,6 +315,12 @@
   font-weight: 500;
 }
 
+/* Keep years and year ranges in the first column on one line. */
+.sl-markdown-content .year-table :is(th, td):first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
 .sl-markdown-content picture {
   display: block;
 }
